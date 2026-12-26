@@ -25,6 +25,7 @@ export class App {
     { id: 'about', label: 'Hakkımda' },
     { id: 'project', label: 'Projeler' },
     { id: 'labs', label: 'Denemeler' },
+    { id: 'cases', label: 'Problemler' },
     { id: 'contact', label: 'İletişim' },
   ];
   private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');

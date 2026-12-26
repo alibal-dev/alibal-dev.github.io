@@ -24,11 +24,13 @@
 :root[data-section='experience'] { --page: #e9f3fa; --tone: #6cc3f5; --mark: #0b6a9e; }
 :root[data-section='project'] { --page: #f0ecfc; --tone: #ae9cff; --mark: #5a3fd0; }
 :root[data-section='labs'] { --page: #e6f5f0; --tone: #63d8b6; --mark: #0d7a5f; }
+:root[data-section='cases'] { --page: #fbf3e2; --tone: #ffc766; --mark: #965f00; }
 :root[data-section='design'] { --page: #fbedf1; --tone: #ff7a9c; --mark: #c9154a; }
 :root[data-section='about'] { --page: #e9eefc; --tone: #8fb0ff; --mark: #2f55c8; }
 :root[data-theme='dark'][data-section='experience'] { --page: #0a1f2e; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='project'] { --page: #171532; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='labs'] { --page: #09231f; --mark: var(--tone); }
+:root[data-theme='dark'][data-section='cases'] { --page: #241c0f; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='design'] { --page: #251422; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='about'] { --page: #101c38; --mark: var(--tone); }
 

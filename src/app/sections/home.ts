@@ -1,8 +1,11 @@
 import { afterNextRender, Component, DestroyRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import * as casesEn from '../content/cases.en';
+import * as casesTr from '../content/cases.tr';
 import { I18n, pages } from '../core/i18n';
 import { ActiveSection } from '../core/active-section';
 import { Reveal } from '../core/reveal';
+import { CaseStudies } from './case-studies';
 import { CodeLayers } from './code-layers';
 import { Fold } from './fold';
 import { GatewayDemo } from './gateway-demo';
@@ -15,7 +18,7 @@ import { About, Contact, Experience } from './profile';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Hero, Fold, Experience, Passage, Platform, LabIndex, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal],
+  imports: [RouterLink, Hero, Fold, Experience, Passage, CaseStudies, Platform, LabIndex, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal],
   template: `
     <app-hero />
     <section id="experience" class="wrap section"><app-experience /></section>
@@ -33,6 +36,11 @@ import { About, Contact, Experience } from './profile';
       <p class="more" appReveal><a [routerLink]="design">{{ t('Tasarım denemesi: koltuk seçimi ve bilet') }}</a></p>
       </app-fold>
     </section>
+    <section id="cases" class="wrap section">
+      <app-passage [name]="t('Çözdüğüm Problemler')" path="/case-studies" emblem="stack" fold="cases" />
+      <p class="lead" appReveal>{{ casesIntro }}</p>
+      <app-fold name="cases"><app-case-studies /></app-fold>
+    </section>
     <app-contact id="contact" />
   `,
   styles: `
@@ -45,6 +53,7 @@ import { About, Contact, Experience } from './profile';
 export class Home {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
+  protected readonly casesIntro = (this.i18n.lang === 'en' ? casesEn : casesTr).casesIntro;
   protected readonly design = pages.design[this.i18n.lang];
 
   constructor() {
@@ -69,7 +78,7 @@ export class Home {
         },
         { rootMargin: '-45% 0px -50% 0px' },
       );
-      ['experience', 'about', 'project', 'labs', 'contact'].forEach((id) => io.observe(document.getElementById(id)!));
+      ['experience', 'about', 'project', 'labs', 'cases', 'contact'].forEach((id) => io.observe(document.getElementById(id)!));
       // İletişim kısa olduğu için ekranın ortasına çıkmayabilir, tamamı görününce seçilir.
       const last = new IntersectionObserver(
         ([e]) => {

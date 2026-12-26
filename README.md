@@ -8,6 +8,7 @@ Angular ile yazdım, sayfalar derleme sırasında statik HTML olarak üretiliyor
 
 ## Sitede neler var?
 
+- **Çözdüğüm problemler:** Token yenileme, istek limitleri, sunucu tarafında listeleme ve SignalR üzerine dört vaka
 - **API gateway simülasyonu:** Doğrulama, istek sınırı, yük dengeleme ve sağlık kontrolü açılıp kapatılabiliyor
 - **Yönetim platformu:** İş kurallarını çalıştıran beş küçük modül ve kodları
 - **Listenin arkasındaki kod:** Aynı isteğin Angular, .NET, EF Core ve SQL katmanları
@@ -31,7 +32,7 @@ npm run build
 
 | Yol | İçerik |
 | --- | --- |
-| `src/app/content/` | Türkçe ve İngilizce metinler, kod örnekleri |
+| `src/app/content/` | Türkçe ve İngilizce metinler, vakalar, kod örnekleri |
 | `src/app/sections/` | Sayfa bölümleri ve canvas çizimleri |
 | `src/app/core/` | Dil, sayfa bilgileri, kod yazma efekti, tarayıcı yardımcıları |
 

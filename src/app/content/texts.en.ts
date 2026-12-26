@@ -26,7 +26,9 @@ export const texts = {
   'C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.':
     'I build backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.',
   Deneyimim: 'Experience',
+  Problemler: 'Case Studies',
   'Öne Çıkan Projeler': 'Featured Projects',
+  'Örnek Senaryo': 'Example Scenario',
   Simülasyon: 'Simulation',
   'Kod örneği': 'Code sample',
   'Arayüz taslağı': 'Interface draft',
@@ -51,10 +53,13 @@ export const texts = {
   'CV (Türkçe)': 'CV (Turkish)',
   'Adres seçildi, Ctrl+C ile kopyalayabilirsin.': 'The address is selected. Press Ctrl+C to copy it.',
 
-  // Teknik denemeler
+  // Projeler
+
+  // Teknik denemeler ve çözülen problemler
   Denemeler: 'Labs',
   'Teknik Denemeler': 'Engineering Labs',
   SQL: 'SQL',
+  'Çözdüğüm Problemler': 'Case Studies',
 
   // Yönetim platformu
   Modül: 'Module',

@@ -8,6 +8,7 @@ const SECTIONS: { id: string; label: Text }[] = [
   { id: 'about', label: 'Hakkımda' },
   { id: 'project', label: 'Öne Çıkan Projeler' },
   { id: 'labs', label: 'Teknik Denemeler' },
+  { id: 'cases', label: 'Çözdüğüm Problemler' },
   { id: 'contact', label: 'İletişim' },
 ];
 /** Karenin boyu; yol bunun kadar kısadır. */

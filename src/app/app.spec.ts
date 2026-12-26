@@ -5,6 +5,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { FoldStore } from './core/fold-store';
 import { LANG } from './core/i18n';
+import { CaseStudies } from './sections/case-studies';
 import { CvMenu } from './sections/cv-menu';
 import { TicketDemo } from './sections/ticket-demo';
 
@@ -16,7 +17,7 @@ describe('App', () => {
     const ids = [...(shell.nativeElement as HTMLElement).querySelectorAll('nav a')].map((a) => a.getAttribute('href')!.split('#')[1]).filter(Boolean);
     const home = (await RouterTestingHarness.create('/')).routeNativeElement!;
     expect(home.querySelector('h1')?.getAttribute('aria-label')).toBe('Ali Bal');
-    expect(ids.length).toBe(5);
+    expect(ids.length).toBe(6);
     ids.forEach((id) => expect(home.querySelector('#' + id)).not.toBeNull());
   });
 
@@ -64,6 +65,19 @@ describe('App', () => {
     expect([folded('fold-labs'), folded('fold-about')]).toEqual([false, true]);
     history.replaceState(null, '', location.pathname);
     localStorage.removeItem('folded');
+  });
+
+  it('vakanın ayrıntısı başlığa basınca açılır, bir diğeri açılınca kapanır', async () => {
+    const fixture = TestBed.createComponent(CaseStudies);
+    await fixture.whenStable();
+    const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+    const state = () => buttons.map((b) => b.getAttribute('aria-expanded'));
+    buttons[0].click();
+    await fixture.whenStable();
+    expect(state()).toEqual(['true', 'false', 'false', 'false']);
+    buttons[2].click();
+    await fixture.whenStable();
+    expect(state()).toEqual(['false', 'false', 'true', 'false']);
   });
 
   it('tasarım sayfası iki dilde açılır, asıl adresini ve diğer dilini gösterir', async () => {
