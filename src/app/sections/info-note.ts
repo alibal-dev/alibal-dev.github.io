@@ -16,7 +16,7 @@ let count = 0;
     button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 580; font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; }
     button:hover { text-decoration-thickness: 2px; }
     svg { width: 22px; height: 22px; fill: none; stroke: var(--api); stroke-width: 2; stroke-linecap: round; transition: rotate .4s var(--ease); }
-    [aria-expanded='true'] svg { rotate: 180deg; }
+    [aria-expanded='true'] svg { rotate: 360deg; }
     .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s var(--ease), visibility .35s; }
     .fold.open { grid-template-rows: 1fr; visibility: visible; }
     .fold > div { min-height: 0; overflow: hidden; }
