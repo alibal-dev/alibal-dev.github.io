@@ -3,13 +3,16 @@ import { I18n } from '../../core/i18n';
 import { onceVisible, reducedMotion } from '../../core/browser';
 import { highlight, typeTokens } from '../../core/highlight';
 import { Typewriter } from '../../core/typewriter';
+import { RunButton } from '../run-button';
 
 /** Kodu canlı yazar, `marks` içindeki metinleri barındıran satırları yakar. */
 @Component({
   selector: 'app-code-panel',
-  template: `<pre tabindex="0" [attr.aria-label]="t('Örneği çalıştıran kod')"><span aria-hidden="true">@for (on of lit(); track $index) {<i class="hit" [class.on]="on && done()" [style.--l]="$index"></i>}</span><code class="sr">{{ code() }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>`,
+  imports: [RunButton],
+  template: `<div class="bar"><span>rules.ts</span><app-run-button [busy]="writer.writing()" (run)="writer.toggle(code())" /></div><pre tabindex="0" [attr.aria-label]="t('Örneği çalıştıran kod')"><span aria-hidden="true">@for (on of lit(); track $index) {<i class="hit" [class.on]="on && done()" [style.--l]="$index"></i>}</span><code class="sr">{{ code() }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>`,
   styles: `
-    :host { display: grid; min-width: 0; }
+    :host { display: grid; grid-template: auto 1fr / minmax(0, 1fr); min-width: 0; }
+    .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 4px 22px; border-bottom: 1px solid #ffffff24; background: var(--code); color: #a9b8c8; font: 500 14px var(--mono); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
     pre { position: relative; padding: 20px 0; overflow-x: auto; background: var(--code); color: #e8eaee; font: 13.5px/1.7 var(--mono); font-variant-ligatures: none; }
     code:not(.sr) { position: relative; display: block; width: max-content; padding-inline: 22px; }
@@ -29,7 +32,7 @@ export class CodePanel {
   readonly marks = input<string[]>([]);
   protected readonly lit = computed(() => this.code().split('\n').map((line) => this.marks().some((m) => line.includes(m))));
 
-  private readonly writer = new Typewriter(190);
+  protected readonly writer = new Typewriter(190);
   private readonly source = computed(() => highlight(this.code()));
   protected readonly tokens = computed(() => typeTokens(this.source(), this.writer.typed()));
   protected readonly done = computed(() => this.writer.typed() >= this.code().length);

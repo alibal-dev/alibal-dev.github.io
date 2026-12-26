@@ -1,5 +1,3 @@
-import { LayerId } from '../core/layer-store';
-
 type Point = [number, number];
 type Faces = [top: string, front: string, side: string];
 type Leg = { time: number; from: number; to: number; lane: number; label: string; color?: Faces; hits?: number };
@@ -25,7 +23,6 @@ const LEGS: Leg[] = [
 ];
 const LOOP = LEGS.reduce((sum, leg) => sum + leg.time, 0);
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
-const PLATFORMS: LayerId[] = ['angular', 'dotnet', 'sql'];
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
 function legAt(phase: number): [Leg, number] {
@@ -109,15 +106,8 @@ export class StackSceneRenderer {
     return { x, y };
   }
 
-  send(): void {
-    this.clock = Math.max(this.clock, this.ready + 0.05);
-    this.phase = 0;
-    if (this.rows >= 5) this.rows = 2;
-    this.heat[0] = 0.7;
-  }
-
-  /** İmleci sahneye bildirir, üzerinde durulan katmanı döndürür. */
-  point(x: number, y: number): LayerId | null {
+  /** İmleci sahneye bildirir, üzerinde durulan katman hafifçe yükselir. */
+  point(x: number, y: number): void {
     this.aim = [(x / this.w) * 2 - 1, (y / this.h) * 2 - 1];
     let best = -1;
     let distance = this.u * 2.7;
@@ -127,7 +117,6 @@ export class StackSceneRenderer {
       if (d < distance) [best, distance] = [i, d];
     });
     this.hovered = best;
-    return PLATFORMS[best] ?? null;
   }
 
   leave(): void {

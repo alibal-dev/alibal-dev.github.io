@@ -6,6 +6,7 @@ const LINE_PAUSE = 0.09;
 /** Kodu karakter karakter açar. `typed` sonsuzken metnin tamamı görünür. */
 export class Typewriter {
   readonly typed = signal(Infinity);
+  readonly writing = signal(false);
   private frame = 0;
 
   constructor(private readonly charsPerSecond = 110) {}
@@ -17,6 +18,7 @@ export class Typewriter {
     let budget = 0;
     let last = performance.now();
     this.typed.set(0);
+    this.writing.set(true);
     const step = (now: number) => {
       budget += Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -30,6 +32,7 @@ export class Typewriter {
       }
       this.typed.set(position);
       if (position < code.length) this.frame = requestAnimationFrame(step);
+      else this.stop();
     };
     this.frame = requestAnimationFrame(step);
   }
@@ -37,5 +40,12 @@ export class Typewriter {
   stop(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
+    this.writing.set(false);
+  }
+
+  /** Yazarken durdurur, dururken baştan başlatır. */
+  toggle(code: string): void {
+    if (this.writing()) this.stop();
+    else this.start(code);
   }
 }

@@ -40,7 +40,6 @@ import { ruleSource } from './rules.source';
         </div>
         <app-code-panel [code]="code()" [marks]="marks()" />
       </div>
-      <p class="mute sm">{{ t('Projenin iş mantığını anlatmak için bu sitede yeniden yazdığım küçük örnekler. Gösterilen kod örneği gerçekten çalıştırıyor, veriler kurgu.') }}</p>
     </div>
     <dl>
       @for (part of project.parts; track part.name) {<div appReveal [style.--c]="part.color"><dt>{{ part.name }}</dt><dd>{{ part.text }}</dd></div>}
@@ -58,7 +57,7 @@ import { ruleSource } from './rules.source';
     label.on::after { transform: none; }
     label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
     label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-    .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 556px; margin-bottom: 14px; border-radius: 12px; background: var(--panel); box-shadow: var(--lift); overflow: hidden; }
+    .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 556px; border-radius: 12px; background: var(--panel); box-shadow: var(--lift); overflow: hidden; }
     .scene { padding: 28px 30px 30px; }
     .about { margin-bottom: 26px; color: var(--mute); }
     .enter { animation: enter .5s var(--ease); }

@@ -5,10 +5,11 @@ import { highlight, typeTokens } from '../core/highlight';
 import { LayerId, LayerStore } from '../core/layer-store';
 import { Reveal } from '../core/reveal';
 import { Typewriter } from '../core/typewriter';
+import { RunButton } from './run-button';
 
 @Component({
   selector: 'app-code-layers',
-  imports: [Reveal],
+  imports: [Reveal, RunButton],
   template: `
     <h2 appReveal>{{ t('Listenin arkasındaki kod') }}</h2>
     <p class="lead" appReveal>{{ t('Sipariş listesi ekrana gelene kadar dört katmandan geçiyor. Her birinin kısa bir örneği burada.') }}</p>
@@ -26,9 +27,9 @@ import { Typewriter } from '../core/typewriter';
         @for (item of [layer()]; track item.id) {
           <div class="copy"><h3>{{ item.title }}</h3><p class="mute">{{ item.text }}</p></div>
         }
-        <button class="btn" type="button" (click)="restart()">{{ t('Baştan yaz') }}</button>
       </div>
       <div class="editor">
+        <div class="bar"><span>{{ layer().label }}</span><app-run-button [busy]="writer.writing()" (run)="writer.toggle(layer().code)" /></div>
         <pre tabindex="0" [attr.aria-label]="t('Örnek {name} kodu', { name: layer().label })"><code class="sr">{{ layer().code }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>
         <div class="out" [class.on]="done()">
           <strong>{{ layer().outputTitle }}</strong>
@@ -36,7 +37,6 @@ import { Typewriter } from '../core/typewriter';
         </div>
       </div>
     </div>
-    <p class="mute sm note">{{ t('Örnek kod, bu site için yazıldı.') }}</p>
   `,
   styles: `
     :host { display: block; }
@@ -46,6 +46,7 @@ import { Typewriter } from '../core/typewriter';
     h3 { font-size: 27px; margin-bottom: 12px; }
     .copy { animation: slide .45s var(--ease); min-height: 170px; }
     .editor { border-radius: 10px; overflow: hidden; background: var(--code); color: #e8eaee; min-width: 0; border-top: 4px solid var(--c); transition: border-color .4s; }
+    .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 4px 26px; border-bottom: 1px solid #ffffff24; color: #a9b8c8; font-size: 15px; font-weight: 580; }
     pre { position: relative; padding: 24px 26px; min-height: 268px; overflow-x: auto; font: 14.5px/1.75 var(--mono); font-variant-ligatures: none; }
     .keyword { color: #b9a9ff; }
     .call { color: #ff9db5; }
@@ -56,10 +57,9 @@ import { Typewriter } from '../core/typewriter';
     .out strong { font-weight: 580; color: #a9b8c8; }
     .out code { font-family: var(--mono); white-space: pre; overflow-x: auto; opacity: 0; transform: translateX(-10px); }
     .out.on code { opacity: 1; transform: none; transition: opacity .3s, transform .4s var(--ease); transition-delay: calc(var(--i) * 110ms); }
-    .note { margin-top: 14px; }
     @keyframes slide { from { opacity: 0; transform: translateX(-18px); } }
-    @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); gap: 24px; } .copy { min-height: 0; margin-bottom: 18px; } }
-    @media (max-width: 600px) { pre, .out { padding-inline: 18px; font-size: 13px; } }
+    @media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); gap: 24px; } .copy { min-height: 0; } }
+    @media (max-width: 600px) { .bar { padding-left: 18px; } pre, .out { padding-inline: 18px; font-size: 13px; } }
   `,
 })
 export class CodeLayers {
@@ -72,7 +72,7 @@ export class CodeLayers {
   protected readonly index = computed(() => this.layers.indexOf(this.layer()));
 
   /** Statik HTML'de kodun tamamı görünür; yazma yalnızca tarayıcıda başlar. */
-  private readonly writer = new Typewriter();
+  protected readonly writer = new Typewriter();
   private readonly typed = this.writer.typed;
   private readonly source = computed(() => highlight(this.layer().code));
   protected readonly tokens = computed(() => typeTokens(this.source(), this.typed()));
@@ -89,16 +89,12 @@ export class CodeLayers {
     });
     effect(() => {
       this.layer();
-      if (this.started()) untracked(() => this.restart());
+      if (this.started()) untracked(() => this.writer.start(this.layer().code));
     });
     destroy.onDestroy(() => this.writer.stop());
   }
 
   protected select(id: LayerId): void {
     this.store.selected.set(id);
-  }
-
-  protected restart(): void {
-    this.writer.start(this.layer().code);
   }
 }

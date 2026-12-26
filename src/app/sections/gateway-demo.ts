@@ -20,6 +20,8 @@ const CLIENTS: { name: Text; every: number }[] = [
   { name: 'Mobil', every: 1.5 },
   { name: 'Yoğun istemci', every: 0.68 },
 ];
+/** Benzetimin gerçek zamana oranı. */
+const SPEED = 0.55;
 const SERVICES: ServiceId[] = ['orders', 'orders', 'ai', 'users'];
 
 @Component({
@@ -54,7 +56,7 @@ const SERVICES: ServiceId[] = ['orders', 'orders', 'ai', 'users'];
           </div>
         </div>
         <div class="log">
-          <div class="row"><strong>{{ t('Son istekler') }}</strong><button class="btn" type="button" (click)="play()">{{ running() ? t('Duraklat') : t('Oynat') }}</button></div>
+          <div class="row"><strong>{{ t('Son istekler') }}</strong></div>
           <ol>
             @for (line of log(); track line.id) {
               <li animate.enter="line-in"><code>{{ line.path }}</code><b [class.bad]="line.status !== 200">{{ line.status }}</b><span>{{ line.note }}</span></li>
@@ -63,7 +65,6 @@ const SERVICES: ServiceId[] = ['orders', 'orders', 'ai', 'users'];
         </div>
       </div>
     </div>
-    <p class="mute sm note">{{ t('Genel bir simülasyon. Çalıştığım şirketteki yapıyı göstermez.') }}</p>
   `,
   styleUrl: './gateway-demo.css',
 })
@@ -74,7 +75,6 @@ export class GatewayDemo {
   protected readonly servers = servers;
   protected readonly on = signal<Record<FeatureId, boolean>>({ auth: true, limit: true, balance: true, health: true, stream: true });
   protected readonly down = signal<ReadonlySet<string>>(new Set());
-  protected readonly running = signal(true);
   protected readonly log = signal<LogLine[]>([]);
 
   private readonly net = viewChild.required<ElementRef<HTMLElement>>('net');
@@ -86,6 +86,8 @@ export class GatewayDemo {
   private lines = 0;
   private time = 0;
   private visible = false;
+  /** Hareket azaltma açıksa yalnızca istek listesi akar, noktalar çizilmez. */
+  private still = false;
   private frame = 0;
   private last = 0;
   private c: CanvasRenderingContext2D | null = null;
@@ -98,7 +100,7 @@ export class GatewayDemo {
       if (typeof ResizeObserver === 'undefined') return;
       this.c = this.canvas().nativeElement.getContext('2d');
       if (!this.c) return;
-      if (reducedMotion()) this.running.set(false);
+      this.still = reducedMotion();
       const size = new ResizeObserver(() => this.measure());
       size.observe(this.net().nativeElement);
       const theme = new MutationObserver(() => this.measure());
@@ -129,19 +131,14 @@ export class GatewayDemo {
     });
   }
 
-  protected play(): void {
-    this.running.update((on) => !on);
-    this.start();
-  }
-
   private start(): void {
-    if (this.frame || !this.running() || !this.visible || !this.c) return;
+    if (this.frame || !this.visible || !this.c) return;
     this.last = performance.now();
     const step = (now: number) => {
-      this.tick(Math.min(0.05, (now - this.last) / 1000));
+      this.tick(Math.min(0.05, (now - this.last) / 1000) * SPEED);
       this.last = now;
       this.draw();
-      this.frame = this.running() && this.visible ? requestAnimationFrame(step) : 0;
+      this.frame = this.visible ? requestAnimationFrame(step) : 0;
     };
     this.frame = requestAnimationFrame(step);
   }
@@ -213,6 +210,7 @@ export class GatewayDemo {
     }
     c.stroke();
 
+    if (this.still) return;
     for (const p of this.packets) {
       const client = at.clients[p.client];
       const server = p.outcome?.server ? at.servers[servers.indexOf(p.outcome.server)] : null;

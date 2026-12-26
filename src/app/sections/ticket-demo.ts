@@ -31,12 +31,12 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
         <div class="pay">
           <p class="total"><app-rolling-number [value]="total()" /> TL</p>
           @if (ticket()) {
-            <button class="btn" type="button" (click)="reset()">{{ t('Yeni bilet') }}</button>
+            <button class="act" type="button" (click)="reset()"><span class="labels"><span [class.now]="!ticket() && !holding()">{{ t('Basılı tut, onayla') }}</span><span [class.now]="holding()">{{ t('Bırakma…') }}</span><span [class.now]="!!ticket()">{{ t('Yeni bilet') }}</span></span></button>
           } @else {
-            <button class="hold" type="button" [class.holding]="holding()" [disabled]="!picked().length"
+            <button class="act hold" type="button" [class.holding]="holding()" [disabled]="!picked().length"
               (pointerdown)="start()" (pointerup)="cancel()" (pointerleave)="cancel()" (pointercancel)="cancel()" (contextmenu)="$event.preventDefault()"
               (keydown.enter)="key($event)" (keydown.space)="key($event)" (keyup)="cancel()" (blur)="cancel()" (click)="assistive($event)">
-              <span>{{ holding() ? t('Bırakma…') : t('Basılı tut, onayla') }}</span>
+              <span class="labels"><span [class.now]="!ticket() && !holding()">{{ t('Basılı tut, onayla') }}</span><span [class.now]="holding()">{{ t('Bırakma…') }}</span><span [class.now]="!!ticket()">{{ t('Yeni bilet') }}</span></span>
             </button>
           }
         </div>

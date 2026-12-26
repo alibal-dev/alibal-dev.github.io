@@ -16,8 +16,8 @@ import { Emblem, PASSAGE, PassageRenderer } from './passage.renderer';
         <h2 #heading [class.wait]="waiting()">{{ name() }}</h2>
         @if (fold(); as id) {
           <button type="button" [class.wait]="waiting()" [class.shut]="folded()" [attr.aria-expanded]="!folded()" [attr.aria-controls]="'fold-' + id"
-            [attr.aria-label]="t(folded() ? '{name} bölümünü aç' : '{name} bölümünü katla', { name: name() })" (click)="store.toggle(id)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg><span>{{ t(folded() ? 'Aç' : 'Katla') }}</span>
+            [attr.aria-label]="t(folded() ? '{name} bölümünü aç' : '{name} bölümünü daralt', { name: name() })" (click)="store.toggle(id)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg><span>{{ t(folded() ? 'Aç' : 'Daralt') }}</span>
           </button>
         }
       </div>

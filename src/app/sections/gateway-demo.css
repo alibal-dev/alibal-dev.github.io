@@ -38,7 +38,6 @@ li span { overflow: hidden; color: var(--mute); text-overflow: ellipsis; white-s
 .none { grid-column: 1 / -1; }
 .line-in { animation: line .3s var(--ease); }
 @keyframes line { from { opacity: 0; transform: translateY(-14px); } }
-.note { margin-top: 16px; }
 
 @media (max-width: 900px) { .board { grid-template-columns: minmax(0, 1fr); gap: 36px; } .right { order: -1; } }
 @media (max-width: 600px) {

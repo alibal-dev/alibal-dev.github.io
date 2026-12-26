@@ -1,9 +1,8 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../core/i18n';
 import { site } from '../content/portfolio.tr';
 import { reducedMotion, wait } from '../core/browser';
-import { LayerId } from '../core/layer-store';
 import { CvMenu } from './cv-menu';
 import { INTRO, IntroRenderer } from './intro.renderer';
 import { StackSceneRenderer } from './stack-scene.renderer';
@@ -28,13 +27,11 @@ import { StackSceneRenderer } from './stack-scene.renderer';
         </div>
       </div>
       <div>
-        <canvas #scene role="img" [class.hot]="hot()" (pointermove)="move($event)" (pointerleave)="leave()" (click)="pick($event)"
-          [attr.aria-label]="t('Bir istek Angular arayüzünden .NET API’ye, oradan SQL Server’a gider ve yanıt ekrana döner.')"></canvas>
-        <div class="ctl">
-          <span class="sm">{{ t('Bir katmana tıklayınca kodu açılır.') }}</span>
-          <button class="btn line" type="button" (click)="send()">{{ t('İstek gönder') }}</button>
-          <button class="btn line" type="button" (click)="toggle()">{{ running() ? t('Duraklat') : t('Oynat') }}</button>
-        </div>
+        <button class="stage" type="button" [attr.aria-label]="t(running() ? 'Animasyonu durdur' : 'Animasyonu başlat')" aria-describedby="scene-about" (pointermove)="move($event)" (pointerleave)="leave()" (click)="toggle()">
+          <canvas #scene></canvas>
+          @for (n of flashes(); track n) {<svg class="flash" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="running() ? 'M8 5v14l11-7z' : 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'" /></svg>}
+        </button>
+        <p id="scene-about" class="sr">{{ t('Bir istek Angular arayüzünden .NET API’ye, oradan SQL Server’a gider ve yanıt ekrana döner.') }}</p>
       </div>
     </div>
     <canvas #intro class="intro" aria-hidden="true" [hidden]="!opening()"></canvas>
@@ -53,27 +50,26 @@ import { StackSceneRenderer } from './stack-scene.renderer';
     .role { font-size: clamp(23px, 2.5vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin: 22px 0 14px; text-wrap: balance; }
     .txt { color: #c3d0dd; max-width: 44ch; }
     .acts { position: relative; z-index: 2; margin-top: 26px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .stage { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .flash { position: absolute; inset: 0; width: 76px; height: 76px; margin: auto; padding: 18px; border-radius: 50%; background: #0b1624b8; fill: #fff; opacity: 0; pointer-events: none; animation: flash .7s var(--ease); }
+    @keyframes flash { from { opacity: 0; scale: .7; } 25%, 55% { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.25; } }
     canvas { display: block; width: 100%; aspect-ratio: 900 / 455; }
-    canvas.hot { cursor: pointer; }
-    .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; color: #c3d0dd; }
-    .ctl span { margin-right: auto; }
-    .ctl .btn { font-size: 15px; }
     :host-context(.js) h1 span { animation: letter .8s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * 65ms); }
     :host-context(.js) :is(.role, .txt, .acts) { animation: up .6s var(--ease) .35s both; }
     /* Açılış oynarken içerik bekler; sınıfı index.html ekler. */
     :host-context(.intro) .grid { pointer-events: none; }
-    :host-context(.intro) :is(h1 span, .role, .txt, .acts, .ctl) { animation: none; opacity: 0; }
+    :host-context(.intro) :is(h1 span, .role, .txt, .acts) { animation: none; opacity: 0; }
     :host-context(.intro-end) h1 span { animation: show .3s linear .85s both; }
     :host-context(.intro-end) .role { animation-delay: 0s; }
     :host-context(.intro-end) .txt { animation-delay: .1s; }
     :host-context(.intro-end) .acts { animation-delay: .2s; }
-    :host-context(.intro-end) .ctl { animation: show .5s linear 1.1s both; }
     @keyframes show { from { opacity: 0; } }
     @keyframes letter { from { opacity: 0; transform: translateY(.7em) rotate(12deg); } }
     @keyframes up { from { opacity: 0; transform: translateY(20px); } }
     @media (max-width: 900px) {
       .grid { grid-template-columns: minmax(0, 1fr); padding-block: 36px 48px; }
-      canvas { width: calc(100% + 28px); margin-left: -14px; }
+      .stage { width: calc(100% + 28px); margin-left: -14px; }
     }
     /* Tek satıra sığmayan genişliklerde dört bağlantı 2 x 2 eşit kutu */
     @media (max-width: 600px), (min-width: 901px) and (max-width: 1160px) {
@@ -85,11 +81,12 @@ import { StackSceneRenderer } from './stack-scene.renderer';
 export class Hero {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  readonly layerPicked = output<LayerId>();
   protected readonly site = site;
   protected readonly letters = [...'AliBal'];
   protected readonly running = signal(true);
-  protected readonly hot = signal(false);
+  /** Her tıklamada değişir ki durdur/başlat işareti yeniden görünsün. */
+  protected readonly flashes = signal<number[]>([]);
+  private skippedAt = -Infinity;
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('scene');
   private readonly introCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('intro');
@@ -137,29 +134,20 @@ export class Hero {
     });
   }
 
-  protected send(): void {
-    this.scene?.send();
-    this.running.set(true);
-    this.play();
-  }
-
   protected toggle(): void {
+    // Açılışı geçen dokunuş sahneyi ayrıca durdurmaz.
+    if (performance.now() - this.skippedAt < 500) return;
+    this.flashes.update(([n = 0]) => [n + 1]);
     this.running.update((on) => !on);
     this.play();
   }
 
   protected move(event: PointerEvent): void {
-    this.hot.set(this.scene?.point(event.offsetX, event.offsetY) != null);
+    this.scene?.point(event.offsetX, event.offsetY);
   }
 
   protected leave(): void {
     this.scene?.leave();
-    this.hot.set(false);
-  }
-
-  protected pick(event: MouseEvent): void {
-    const layer = this.scene?.point(event.offsetX, event.offsetY);
-    if (layer) this.layerPicked.emit(layer);
   }
 
   /** Yazı tipleri hazır olunca açılışı başlatır. Tıklama, tuş ve kaydırma açılışı geçer. */
@@ -172,7 +160,7 @@ export class Hero {
     const stop = () => {
       clearTimeout(limit);
       this.stopIntro = undefined;
-      events.forEach((name) => removeEventListener(name, stop));
+      events.forEach((name) => removeEventListener(name, skip));
       this.intro = undefined;
       this.opening.set(false);
       this.showContent();
@@ -180,7 +168,11 @@ export class Hero {
       this.play();
     };
     this.stopIntro = stop;
-    events.forEach((name) => addEventListener(name, stop, { passive: true }));
+    const skip = () => {
+      this.skippedAt = performance.now();
+      stop();
+    };
+    events.forEach((name) => addEventListener(name, skip, { passive: true }));
     try {
       sessionStorage.setItem('intro', '1');
     } catch {}

@@ -14,8 +14,11 @@ h3 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px; }
 .row .sold { border-color: transparent; background: var(--rule); color: var(--mute); text-decoration: line-through; }
 .pay { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 26px; }
 .total { font-size: 38px; font-weight: 640; letter-spacing: -.03em; line-height: 1.2; min-width: 3.6em; display: flex; gap: .2em; }
-.hold { position: relative; min-height: 54px; padding: 0 28px; border: 0; border-radius: 6px; background: var(--ink); color: var(--bg); font-weight: 600; cursor: pointer; overflow: hidden; touch-action: none; user-select: none; -webkit-touch-callout: none; transition: transform .2s; }
-.hold span { position: relative; }
+.act { position: relative; min-height: 54px; padding: 0 28px; border: 0; border-radius: 6px; background: var(--ink); color: var(--bg); font-weight: 600; cursor: pointer; overflow: hidden; touch-action: none; user-select: none; -webkit-touch-callout: none; transition: transform .2s; }
+/* Üç yazı üst üste durur, düğmenin boyu durum değişince oynamaz. */
+.labels { position: relative; display: grid; }
+.labels span { grid-area: 1 / 1; visibility: hidden; }
+.labels .now { visibility: visible; }
 .hold::before { content: ''; position: absolute; inset: 0; background: var(--ui); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
 .holding { transform: scale(.97); }
 .holding::before { transform: scaleX(1); transition: transform .9s linear; }
@@ -36,5 +39,6 @@ h3 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px; }
 .print .stub { animation: tear .5s cubic-bezier(.3, 1.6, .5, 1) 1.25s backwards; }
 @keyframes print { from { transform: translateY(-101%); } }
 @keyframes tear { from { transform: none; } }
-@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } .paper { min-height: 340px; } }
-@media (max-width: 600px) { .row { gap: 4px; grid-template-columns: 14px repeat(8, 1fr); } .cost { display: none; } .row .aisle { margin-right: 6px; } .row .aisle + button { margin-left: -2px; } .scene { margin-inline: 18px 0; } }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } .paper { min-height: 390px; } }
+@media (max-width: 600px) { .pay { display: grid; } .act { width: 100%; } .row { gap: 4px; grid-template-columns: 14px repeat(8, 1fr); } .cost { display: none; } .row .aisle { margin-right: 6px; } .row .aisle + button { margin-left: -2px; } .scene { margin-inline: 18px 0; } }
+@media (max-width: 350px) { .paper { min-height: 430px; } }

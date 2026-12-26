@@ -1,9 +1,7 @@
-import { afterNextRender, Component, DestroyRef, inject, Injector } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject } from '@angular/core';
 import { I18n } from '../core/i18n';
 import { site } from '../content/portfolio.tr';
 import { ActiveSection } from '../core/active-section';
-import { FoldStore } from '../core/fold-store';
-import { LayerId, LayerStore } from '../core/layer-store';
 import { Reveal } from '../core/reveal';
 import { CodeLayers } from './code-layers';
 import { Fold } from './fold';
@@ -21,7 +19,7 @@ import { Soon } from './soon';
   selector: 'app-home',
   imports: [Hero, Fold, Experience, Passage, ProjectIndex, Platform, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal, DesignSection, Soon],
   template: `
-    <app-hero (layerPicked)="showLayer($event)" />
+    <app-hero />
     <section id="experience" class="wrap section"><app-experience /></section>
     <section id="project" class="wrap section">
       <app-project-index />
@@ -62,9 +60,6 @@ import { Soon } from './soon';
 export class Home {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  private readonly layers = inject(LayerStore);
-  private readonly folds = inject(FoldStore);
-  private readonly injector = inject(Injector);
   protected readonly site = site;
 
   constructor() {
@@ -91,12 +86,5 @@ export class Home {
         show('');
       });
     });
-  }
-
-  protected showLayer(layer: LayerId): void {
-    this.layers.selected.set(layer);
-    this.folds.open('labs');
-    // Bölüm katlıysa önce açılmış hâlinin çizilmesini bekler.
-    afterNextRender(() => document.getElementById('code')?.scrollIntoView(), { injector: this.injector });
   }
 }

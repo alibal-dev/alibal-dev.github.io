@@ -12,12 +12,14 @@ export const texts = {
   'Açık temaya geç': 'Switch to light theme',
   'Koyu temaya geç': 'Switch to dark theme',
   'Sayfada ilerle': 'Move through the page',
-  Katla: 'Collapse',
+  Daralt: 'Collapse',
   Aç: 'Expand',
-  '{name} bölümünü katla': 'Collapse the {name} section',
+  '{name} bölümünü daralt': 'Collapse the {name} section',
   '{name} bölümünü aç': 'Expand the {name} section',
-  Duraklat: 'Pause',
-  Oynat: 'Play',
+  Çalıştır: 'Run',
+  Durdur: 'Stop',
+  'Animasyonu durdur': 'Pause the animation',
+  'Animasyonu başlat': 'Play the animation',
   'Hangi dilde olsun?': 'Which language?',
   'CV indiriliyor': 'Downloading CV',
 
@@ -28,8 +30,6 @@ export const texts = {
   Deneyimim: 'Experience',
   'Bir istek Angular arayüzünden .NET API’ye, oradan SQL Server’a gider ve yanıt ekrana döner.':
     'A request travels from the Angular interface to the .NET API, then to SQL Server, and the response returns to the screen.',
-  'Bir katmana tıklayınca kodu açılır.': 'Click a layer to see its code.',
-  'İstek gönder': 'Send request',
   '20 kayıt': '20 rows',
 
   // Deneyim, hakkımda, iletişim
@@ -66,8 +66,6 @@ export const texts = {
 
   // Yönetim platformu
   Modül: 'Module',
-  'Projenin iş mantığını anlatmak için bu sitede yeniden yazdığım küçük örnekler. Gösterilen kod örneği gerçekten çalıştırıyor, veriler kurgu.':
-    'Small examples I rewrote for this site to explain the logic of the project. The code shown really runs the example, and the data is made up.',
   'Örneği çalıştıran kod': 'The code that runs the example',
   Stok: 'Stock',
   Uyarı: 'Alert',
@@ -209,9 +207,7 @@ export const texts = {
   'Sipariş listesi ekrana gelene kadar dört katmandan geçiyor. Her birinin kısa bir örneği burada.':
     'The order list passes through four layers before it reaches the screen. Here is a short example of each.',
   'Kod katmanı': 'Code layer',
-  'Baştan yaz': 'Type it again',
   'Örnek {name} kodu': 'Sample {name} code',
-  'Örnek kod, bu site için yazıldı.': 'Sample code, written for this site.',
 
   // Gateway
   'API gateway': 'API gateway',
@@ -241,7 +237,6 @@ export const texts = {
   'Çalışıyor, durdur': 'Running, stop',
   'Son istekler': 'Recent requests',
   'Henüz istek yok.': 'No requests yet.',
-  'Genel bir simülasyon. Çalıştığım şirketteki yapıyı göstermez.': 'A general simulation. It does not show the setup at the company I work for.',
   'oturum geçersiz': 'invalid session',
   'sınır aşıldı': 'limit exceeded',
   'sağlıklı sunucu yok': 'no healthy server',
