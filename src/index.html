@@ -18,6 +18,14 @@
       var d = document.documentElement, t;
       d.classList.add('js');
       try { t = localStorage.getItem('theme'); } catch (e) {}
+      // Açılış: sekme başına bir kez, yalnızca ana sayfanın başında. "?intro" her seferinde oynatır.
+      try {
+        var again = /[?&]intro\b/.test(location.search);
+        if (location.pathname === '/' && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && (again || !sessionStorage.getItem('intro'))) {
+          d.classList.add('intro');
+          setTimeout(function () { if (!d.dataset.intro) d.classList.remove('intro'); }, 4000);
+        }
+      } catch (e) {}
       d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     })();
   </script>

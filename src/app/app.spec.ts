@@ -17,6 +17,13 @@ describe('App', () => {
     ids.forEach((id) => expect(home.querySelector('#' + id)).not.toBeNull());
   });
 
+  it('açılış oynatılamazsa içeriği gizli bırakmaz', async () => {
+    document.documentElement.classList.add('intro');
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    await RouterTestingHarness.create('/');
+    expect(document.documentElement.classList.contains('intro')).toBe(false);
+  });
+
   it('bilet toplamını hesaplar ve ekran okuyucu tıklamasıyla bileti basar', async () => {
     const fixture = TestBed.createComponent(TicketDemo);
     await fixture.whenStable();

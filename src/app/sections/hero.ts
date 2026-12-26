@@ -1,8 +1,9 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { site } from '../content/portfolio.tr';
-import { reducedMotion } from '../core/browser';
+import { reducedMotion, wait } from '../core/browser';
 import { LayerId } from '../core/layer-store';
+import { INTRO, IntroRenderer } from './intro.renderer';
 import { StackSceneRenderer } from './stack-scene.renderer';
 
 @Component({
@@ -37,9 +38,12 @@ import { StackSceneRenderer } from './stack-scene.renderer';
         </div>
       </div>
     </div>
+    <canvas #intro class="intro" aria-hidden="true" [hidden]="!opening()"></canvas>
   `,
   styles: `
-    :host { display: block; }
+    :host { display: grid; align-items: center; position: relative; min-height: min(100svh - 68px, 860px); }
+    canvas.intro { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; pointer-events: none; }
+    canvas.intro[hidden] { display: none; }
     .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding-block: 48px 72px; }
     h1 { font-size: clamp(68px, 9vw, 116px); line-height: .95; letter-spacing: -.055em; margin-left: -.04em; white-space: nowrap; }
     h1 span { display: inline-block; transition: translate .35s var(--ease), color .35s; }
@@ -57,6 +61,15 @@ import { StackSceneRenderer } from './stack-scene.renderer';
     .ctl .btn { font-size: 15px; }
     :host-context(.js) h1 span { animation: letter .8s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * 65ms); }
     :host-context(.js) :is(.role, .txt, .acts) { animation: up .6s var(--ease) .35s both; }
+    /* Açılış oynarken içerik bekler; sınıfı index.html ekler. */
+    :host-context(.intro) .grid { pointer-events: none; }
+    :host-context(.intro) :is(h1 span, .role, .txt, .acts, .ctl) { animation: none; opacity: 0; }
+    :host-context(.intro-end) h1 span { animation: show .25s linear .45s both; }
+    :host-context(.intro-end) .role { animation-delay: 0s; }
+    :host-context(.intro-end) .txt { animation-delay: .1s; }
+    :host-context(.intro-end) .acts { animation-delay: .2s; }
+    :host-context(.intro-end) .ctl { animation: show .5s linear .6s both; }
+    @keyframes show { from { opacity: 0; } }
     @keyframes letter { from { opacity: 0; transform: translateY(.7em) rotate(12deg); } }
     @keyframes up { from { opacity: 0; transform: translateY(20px); } }
     @media (max-width: 900px) {
@@ -73,7 +86,13 @@ export class Hero {
   protected readonly hot = signal(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('scene');
+  private readonly introCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('intro');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly opening = signal(false);
   private scene?: StackSceneRenderer;
+  private intro?: IntroRenderer;
+  private introTime = 0;
+  private stopIntro?: () => void;
   private visible = true;
   private frame = 0;
   private last = 0;
@@ -82,13 +101,19 @@ export class Hero {
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       const el = this.canvas().nativeElement;
-      if (typeof ResizeObserver === 'undefined' || !el.getContext('2d')) return;
+      if (typeof ResizeObserver === 'undefined' || !el.getContext('2d')) return this.showContent();
       const scene = (this.scene = new StackSceneRenderer(el));
       if (reducedMotion()) {
         this.running.set(false);
         scene.settle();
       }
-      const size = new ResizeObserver(() => scene.resize());
+      if (document.documentElement.classList.contains('intro')) this.open(scene);
+      let width = el.clientWidth;
+      const size = new ResizeObserver(() => {
+        if (el.clientWidth !== width) this.stopIntro?.();
+        width = el.clientWidth;
+        scene.resize();
+      });
       size.observe(el);
       const seen = new IntersectionObserver(([entry]) => {
         this.visible = entry.isIntersecting;
@@ -97,6 +122,8 @@ export class Hero {
       seen.observe(el);
       document.fonts.ready.then(() => scene.draw());
       destroy.onDestroy(() => {
+        this.stopIntro?.();
+        document.documentElement.classList.remove('intro-end');
         size.disconnect();
         seen.disconnect();
         cancelAnimationFrame(this.frame);
@@ -129,14 +156,77 @@ export class Hero {
     if (layer) this.layerPicked.emit(layer);
   }
 
+  /** Yazı tipleri hazır olunca açılışı başlatır. Tıklama, tuş ve kaydırma açılışı geçer. */
+  private async open(scene: StackSceneRenderer): Promise<void> {
+    const root = document.documentElement;
+    root.dataset['intro'] = 'on';
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    // Kareler çok yavaş gelse bile içerik en geç bu sürede görünür.
+    const limit = setTimeout(() => stop(), 6000);
+    const stop = () => {
+      clearTimeout(limit);
+      this.stopIntro = undefined;
+      events.forEach((name) => removeEventListener(name, stop));
+      this.intro = undefined;
+      this.opening.set(false);
+      this.showContent();
+      scene.finish();
+      this.play();
+    };
+    this.stopIntro = stop;
+    events.forEach((name) => addEventListener(name, stop, { passive: true }));
+    try {
+      sessionStorage.setItem('intro', '1');
+    } catch {}
+    this.opening.set(true);
+    scene.schedule(INTRO.hits, INTRO.end);
+    await Promise.race([document.fonts.ready, wait(1200)]);
+    if (this.stopIntro !== stop) return;
+
+    scene.resize();
+    const base = this.host.getBoundingClientRect();
+    const own = this.canvas().nativeElement.getBoundingClientRect();
+    const place = (layer: number, z: number) => {
+      const p = scene.anchor(layer, z);
+      return { x: p.x + own.left - base.left, y: p.y + own.top - base.top };
+    };
+    this.intro = new IntroRenderer(this.introCanvas().nativeElement, {
+      host: this.host,
+      letters: [...this.host.querySelectorAll<HTMLElement>('h1 span')],
+      hits: [0, 1, 2].map((i) => place(i, 0.32)),
+      source: place(2, 2.8),
+      screen: place(0, 4),
+    });
+    this.introTime = 0;
+    this.play();
+  }
+
+  private showContent(): void {
+    document.documentElement.classList.remove('intro');
+  }
+
+  private advanceIntro(dt: number): void {
+    this.introTime += dt;
+    this.intro!.draw(this.introTime);
+    const root = document.documentElement.classList;
+    if (this.introTime >= INTRO.reveal && root.contains('intro')) root.replace('intro', 'intro-end');
+    if (this.introTime >= INTRO.end) this.stopIntro?.();
+  }
+
   private play(): void {
-    if (this.frame || !this.running() || !this.visible || !this.scene) return;
+    if (this.frame || !this.running() || !this.scene) return;
+    // Açılış hazırlanırken sahne bekler.
+    if (this.stopIntro ? !this.intro : !this.visible) return;
     this.last = performance.now();
     const step = (now: number) => {
-      this.scene!.tick(Math.min(0.05, (now - this.last) / 1000));
+      // Açılış yavaş cihazda uzamasın diye gerçek zamana daha yakın ilerler.
+      const dt = Math.min(this.intro ? 0.2 : 0.05, (now - this.last) / 1000);
+      this.scene!.separate(scrollY / (innerHeight * 0.6));
+      this.scene!.tick(dt);
       this.scene!.draw();
       this.last = now;
-      this.frame = this.running() && this.visible ? requestAnimationFrame(step) : 0;
+      if (this.intro) this.advanceIntro(dt);
+      this.frame = this.running() && (this.visible || this.intro) ? requestAnimationFrame(step) : 0;
     };
     this.frame = requestAnimationFrame(step);
   }

@@ -4,6 +4,8 @@
 main:focus { outline: none; }
 header { position: sticky; top: 0; z-index: 40; }
 header .wrap { display: flex; align-items: center; gap: 30px; min-height: 68px; }
+:is(header .wrap, .wire) { transition: opacity .5s; }
+:host-context(.intro) :is(header .wrap, .wire) { opacity: 0; }
 header a { text-decoration: none; }
 .me { margin-right: auto; padding: 10px 0; font-weight: 700; white-space: nowrap; }
 .me i { display: block; height: 3px; margin-top: 3px; background: linear-gradient(90deg, #ff7a9c 33.3%, #ae9cff 33.3% 66.6%, #6cc3f5 66.6%); }

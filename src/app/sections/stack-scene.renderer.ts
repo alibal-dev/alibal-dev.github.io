@@ -24,7 +24,7 @@ const LEGS: Leg[] = [
   { time: 1.3, from: 2, to: 2, lane: 3.95, label: '' },
 ];
 const LOOP = LEGS.reduce((sum, leg) => sum + leg.time, 0);
-const BUILD = 1.9;
+const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const PLATFORMS: LayerId[] = ['angular', 'dotnet', 'sql'];
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
@@ -46,6 +46,12 @@ export class StackSceneRenderer {
   private ox = 0;
   private oy = 0;
   private clock = 0;
+  private starts = [0, 0.18, 0.36];
+  private ready = 1.5;
+  /** Çizilen katmanın yerden yükselme oranı. */
+  private grow = 1;
+  private spread = 0;
+  private spreadTo = 0;
   private phase = 0;
   private rows = 2;
   private heat = [0, 0, 0];
@@ -80,8 +86,31 @@ export class StackSceneRenderer {
     this.draw();
   }
 
+  /** Katmanların yükseleceği anları açılış animasyonuna göre ayarlar. */
+  schedule(starts: number[], ready: number): void {
+    this.starts = starts;
+    this.ready = ready;
+    this.clock = 0;
+  }
+
+  /** Kurulumu atlar, katmanlar yerinde durur. */
+  finish(): void {
+    this.clock = Math.max(this.clock, this.ready);
+  }
+
+  /** Sayfa kaydıkça katmanlar birbirinden ayrılır (0–1). */
+  separate(amount: number): void {
+    this.spreadTo = clamp(amount);
+  }
+
+  /** Bir katmanın zemininin ve tepesinin canvas içindeki yeri. */
+  anchor(layer: number, z: number): { x: number; y: number } {
+    const [x, y] = this.p([2, 7.5, 13][layer], 2, z);
+    return { x, y };
+  }
+
   send(): void {
-    this.clock = Math.max(this.clock, BUILD + 0.05);
+    this.clock = Math.max(this.clock, this.ready + 0.05);
     this.phase = 0;
     if (this.rows >= 5) this.rows = 2;
     this.heat[0] = 0.7;
@@ -111,8 +140,9 @@ export class StackSceneRenderer {
     const k = 1 - Math.exp(-dt * 7);
     this.tilt = [this.tilt[0] + (this.aim[0] - this.tilt[0]) * k, this.tilt[1] + (this.aim[1] - this.tilt[1]) * k];
     this.lift = this.lift.map((v, i) => v + ((i === this.hovered ? 1 : 0) - v) * k);
+    this.spread += (this.spreadTo - this.spread) * k;
     this.heat = this.heat.map((v) => Math.max(0, v - dt * 1.3));
-    if (this.clock < BUILD) return;
+    if (this.clock < this.ready) return;
 
     const [before] = legAt(this.phase);
     this.phase += dt;
@@ -131,15 +161,20 @@ export class StackSceneRenderer {
   draw(): void {
     const { c, heat, clock } = this;
     c.clearRect(0, 0, this.w, this.h);
-    const up = (i: number) => heat[i] * 0.14 + this.lift[i] * 0.3;
+    const up = (i: number) => heat[i] * 0.14 + this.lift[i] * 0.3 + this.spread * 0.55;
 
-    this.drop(0, () => this.box(4, 2.95, 0.08, 1.5, 1.35, 0.12, TRACK));
-    this.drop(0, () => this.box(9.5, 2.95, 0.08, 1.5, 1.35, 0.12, TRACK));
-    [0, 5.5, 11].forEach((x, i) => this.drop(i + 1, () => this.box(x, 0, 0, 4, 4.5, 0.32, PAD)));
+    [4, 9.5].forEach((x, i) => {
+      const t = clamp((clock - this.starts[i + 1] + 0.25) / 0.25);
+      if (t) this.box(x, 2.95, 0.08, 1.5 * t, 1.35, 0.12, TRACK);
+    });
+    [2, 7.5, 13].forEach((x, i) => {
+      const s = this.risen(i, 0, 0.4);
+      if (s) this.box(x - 2 * s, 2.25 - 2.25 * s, 0, 4 * s, 4.5 * s, 0.32, PAD);
+    });
 
-    this.drop(4, () => this.browser(0.32 + up(0)));
+    this.rise(0, 0, () => this.browser(0.32 + up(0)));
     for (let i = 0; i < 3; i++) {
-      this.drop(5 + i, () => {
+      this.rise(1, i, () => {
         const z = 0.32 + i * 0.88 + up(1) * (i + 1) * 0.7;
         this.box(6, 0.9, z, 3, 1.9, 0.74, API);
         if (i === 1) this.write('.NET', 6.2, 2.8, z + 0.17, 0.56);
@@ -151,7 +186,7 @@ export class StackSceneRenderer {
       });
     }
     for (let i = 0; i < 3; i++) {
-      this.drop(8 + i, () => {
+      this.rise(2, i, () => {
         const z = 0.32 + i * 0.82 + up(2) * (i + 1) * 0.7;
         for (let k = 0; k <= 22; k++) this.disc(z + k * 0.03, 1.38, DB[1]);
         this.disc(z + 0.68, 1.38, DB[0]);
@@ -162,7 +197,7 @@ export class StackSceneRenderer {
         }
       });
     }
-    if (clock > BUILD) this.packet();
+    if (clock > this.ready) this.packet();
   }
 
   private browser(z: number): void {
@@ -216,6 +251,7 @@ export class StackSceneRenderer {
     return [-0.6 - this.tilt[0] * 0.05, 0.33 + this.tilt[1] * 0.03];
   }
   private p(x: number, y: number, z = 0): Point {
+    if (z > 0.32) z = 0.32 + (z - 0.32) * this.grow;
     const [a, b] = [this.ax, this.ay];
     return [this.ox + (x * a[0] + y * b[0]) * this.u, this.oy + (x * a[1] + y * b[1] - z) * this.u];
   }
@@ -251,21 +287,20 @@ export class StackSceneRenderer {
     const { c } = this;
     const [px, py] = this.p(x, y, z);
     c.save();
-    c.transform(this.ax[0], this.ax[1], 0, 1, px, py);
+    c.transform(this.ax[0], this.ax[1], 0, this.grow, px, py);
     c.font = `700 ${size * this.u}px "Onest Variable", "Segoe UI", sans-serif`;
     c.fillStyle = '#fff';
     c.fillText(text, 0, 0);
     c.restore();
   }
-  /** Parçaları açılışta sırayla yerine indirir. */
-  private drop(order: number, paint: () => void): void {
-    const t = Math.min(1, Math.max(0, (this.clock - order * 0.11) / 0.55));
-    if (!t) return;
-    const e = 1 - (1 - t) ** 3;
-    this.c.save();
-    this.c.globalAlpha = e;
-    this.c.translate(0, -(1 - e) * this.u * 1.6);
-    paint();
-    this.c.restore();
+  /** 0'dan 1'e, hafifçe taşıp yerine oturan yükselme. */
+  private risen(layer: number, part: number, time: number): number {
+    const t = clamp((this.clock - this.starts[layer] - part * 0.09) / time);
+    return t && 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+  }
+  private rise(layer: number, part: number, paint: () => void): void {
+    this.grow = this.risen(layer, part, 0.55);
+    if (this.grow) paint();
+    this.grow = 1;
   }
 }
