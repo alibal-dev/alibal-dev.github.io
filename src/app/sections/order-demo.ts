@@ -1,12 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { I18n } from '../core/i18n';
 import { Reveal } from '../core/reveal';
-import { InfoNote } from './info-note';
 import { advance, Order, OrderStatus, queryOrders, requestUrl, sampleOrders, statusLabels } from './orders';
 
 @Component({
   selector: 'app-order-demo',
-  imports: [Reveal, InfoNote],
+  imports: [Reveal],
   templateUrl: './order-demo.html',
   styleUrl: './order-demo.css',
 })

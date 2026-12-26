@@ -1,66 +1,51 @@
 import { afterNextRender, Component, DestroyRef, inject } from '@angular/core';
-import { I18n } from '../core/i18n';
-import { site } from '../content/portfolio.tr';
+import { RouterLink } from '@angular/router';
+import { I18n, pages } from '../core/i18n';
 import { ActiveSection } from '../core/active-section';
 import { Reveal } from '../core/reveal';
 import { CodeLayers } from './code-layers';
 import { Fold } from './fold';
 import { GatewayDemo } from './gateway-demo';
-import { DesignSection } from './design-section';
 import { Hero } from './hero';
+import { LabIndex } from './lab-index';
 import { OrderDemo } from './order-demo';
 import { Passage } from './passage/passage';
 import { Platform } from './platform/platform';
-import { ProjectIndex } from './project-index';
 import { About, Contact, Experience } from './profile';
-import { Soon } from './soon';
 
 @Component({
   selector: 'app-home',
-  imports: [Hero, Fold, Experience, Passage, ProjectIndex, Platform, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal, DesignSection, Soon],
+  imports: [RouterLink, Hero, Fold, Experience, Passage, Platform, LabIndex, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal],
   template: `
     <app-hero />
     <section id="experience" class="wrap section"><app-experience /></section>
+    <section id="about" class="wrap section"><app-about /></section>
     <section id="project" class="wrap section">
-      <app-project-index />
-      <app-fold name="project">
-      <app-platform id="platform" class="next" />
-      @if (site.showPlannedProject) {<app-order-demo id="orders" class="next" />}
-      </app-fold>
+      <app-passage [name]="t('Öne Çıkan Projeler')" path="/projects" emblem="blocks" fold="project" />
+      <app-fold name="project"><app-platform id="platform" class="next near" /></app-fold>
     </section>
     <section id="labs" class="wrap section">
-      <app-passage [name]="t('Teknik denemeler')" path="/labs" emblem="db" fold="labs" />
-      <p class="lead" appReveal>{{ t('Backend ve veritabanı tarafındaki konuları deneyerek anlatan küçük örnekler.') }}</p>
+      <app-lab-index />
       <app-fold name="labs">
       <app-gateway-demo id="gateway" class="next" />
       <app-code-layers id="code" class="next" />
-      <div class="pair">
-        <app-soon name="SQL" text="Sorgu ve indeks denemesi" />
-        <app-soon name="SignalR" text="Canlı bağlantı denemesi" />
-      </div>
+      <app-order-demo id="orders" class="next" />
+      <p class="more" appReveal><a [routerLink]="design">{{ t('Tasarım denemesi: koltuk seçimi ve bilet') }}</a></p>
       </app-fold>
     </section>
-    <section id="cases" class="wrap section">
-      <app-passage [name]="t('Çözdüğüm problemler')" path="/case-studies" emblem="stack" fold="cases" />
-      <p class="lead" appReveal>{{ t('Yazılım geliştirirken karşılaştığım sorunlar: sorun neydi, nasıl çözdüm, ne değişti?') }}</p>
-      <app-fold name="cases"><app-soon class="case" /></app-fold>
-    </section>
-    <section id="design" class="wrap section"><app-design-section /></section>
-    <section id="about" class="wrap section"><app-about /></section>
     <app-contact id="contact" />
   `,
   styles: `
     :host { display: block; }
     .next { display: block; margin-top: clamp(84px, 11vw, 124px); }
-    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; }
-    .case { margin-top: 36px; }
-    @media (max-width: 700px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+    .near { margin-top: 44px; }
+    .more { margin-top: 64px; font-size: 19px; font-weight: 580; }
   `,
 })
 export class Home {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  protected readonly site = site;
+  protected readonly design = pages.design[this.i18n.lang];
 
   constructor() {
     const active = inject(ActiveSection);
@@ -72,17 +57,31 @@ export class Home {
         active.id.set(id);
         document.documentElement.dataset['section'] = id;
       };
+      let reading = '';
+      let end = false;
       const io = new IntersectionObserver(
-        (entries) =>
+        (entries) => {
           entries.forEach((e) => {
-            if (e.isIntersecting) show(e.target.id);
-            else if (active.id() === e.target.id) show('');
-          }),
+            if (e.isIntersecting) reading = e.target.id;
+            else if (reading === e.target.id) reading = '';
+          });
+          show(end ? 'contact' : reading);
+        },
         { rootMargin: '-45% 0px -50% 0px' },
       );
-      ['experience', 'project', 'labs', 'cases', 'design', 'about', 'contact'].forEach((id) => io.observe(document.getElementById(id)!));
+      ['experience', 'about', 'project', 'labs', 'contact'].forEach((id) => io.observe(document.getElementById(id)!));
+      // İletişim kısa olduğu için ekranın ortasına çıkmayabilir, tamamı görününce seçilir.
+      const last = new IntersectionObserver(
+        ([e]) => {
+          end = e.intersectionRatio > 0.98;
+          show(end ? 'contact' : reading);
+        },
+        { threshold: [0.97, 0.99, 1] },
+      );
+      last.observe(document.getElementById('contact')!);
       destroy.onDestroy(() => {
         io.disconnect();
+        last.disconnect();
         show('');
       });
     });

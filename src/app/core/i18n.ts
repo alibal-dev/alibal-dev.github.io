@@ -10,6 +10,10 @@ export type { Text };
 /** Her dilin kendi adresi var. Sondaki eğik çizgi, statik sunucuda yönlendirme olmasın diye. */
 export const homes: Record<Lang, string> = { tr: '/', en: '/en/' };
 
+export type PageId = 'home' | 'design';
+export const pages: Record<PageId, Record<Lang, string>> = { home: homes, design: { tr: '/tasarim/', en: '/en/design/' } };
+export const pageOf = (path: string): PageId => (/^\/(tasarim|en\/design)\b/.test(path) ? 'design' : 'home');
+
 /** Dil adresten okunur. Dil değişince sayfa yeniden yüklendiği için ömrü boyunca sabittir. */
 export const LANG = new InjectionToken<Lang>('LANG', {
   providedIn: 'root',

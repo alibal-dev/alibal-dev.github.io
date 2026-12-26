@@ -1,10 +1,11 @@
-import { ViewportScroller } from '@angular/common';
-import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { homes, I18n, Text } from './core/i18n';
+import { PlatformLocation, ViewportScroller } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { I18n, PageId, pageOf, pages, Text } from './core/i18n';
 import { ActiveSection } from './core/active-section';
 import { reducedMotion } from './core/browser';
-import { setPageHead } from './core/page-head';
+import { PageHead } from './core/page-head';
 import { CvMenu } from './sections/cv-menu';
 import { Rail } from './sections/rail';
 
@@ -19,24 +20,40 @@ export class App {
   protected readonly t = this.i18n.t;
   protected readonly active = inject(ActiveSection).id;
   protected readonly dark = signal(false);
-  protected readonly links: { id: string; label: Text; small: boolean }[] = [
-    { id: 'experience', label: 'Deneyim', small: true },
-    { id: 'project', label: 'Proje', small: true },
-    { id: 'labs', label: 'Denemeler', small: false },
-    { id: 'design', label: 'Tasarım', small: false },
-    { id: 'about', label: 'Hakkımda', small: false },
-    { id: 'contact', label: 'İletişim', small: false },
+  protected readonly links: { id: string; label: Text }[] = [
+    { id: 'experience', label: 'Deneyim' },
+    { id: 'about', label: 'Hakkımda' },
+    { id: 'project', label: 'Projeler' },
+    { id: 'labs', label: 'Denemeler' },
+    { id: 'contact', label: 'İletişim' },
   ];
+  private readonly nav = viewChild.required<ElementRef<HTMLElement>>('nav');
+  private readonly page = signal<PageId>(pageOf(inject(PlatformLocation).pathname));
 
   /** Okunan bölümün diğer dildeki adresi. */
   protected readonly other = computed(() => {
-    const home = homes[this.i18n.lang === 'tr' ? 'en' : 'tr'];
-    return this.active() ? `${home}#${this.active()}` : home;
+    const path = pages[this.page()][this.i18n.lang === 'tr' ? 'en' : 'tr'];
+    return this.active() ? `${path}#${this.active()}` : path;
   });
 
   constructor() {
-    setPageHead();
-    inject(ViewportScroller).setOffset([0, 68]);
+    const head = inject(PageHead);
+    head.update(this.page());
+    inject(Router).events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (!(e instanceof NavigationEnd)) return;
+      this.page.set(pageOf(e.urlAfterRedirects));
+      head.update(this.page());
+    });
+    inject(ViewportScroller).setOffset(() => [0, this.nav().nativeElement.closest('header')!.offsetHeight]);
+    // Dar ekranda kayan menü, okunan bölümün bağlantısını ortaya getirir.
+    afterRenderEffect(() => {
+      this.active();
+      const nav = this.nav().nativeElement;
+      if (nav.scrollWidth <= nav.clientWidth) return;
+      const link = nav.querySelector<HTMLElement>('.on');
+      const left = link ? link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 : 0;
+      nav.scrollTo({ left, behavior: reducedMotion() ? 'instant' : 'smooth' });
+    });
     afterNextRender(() => this.dark.set(document.documentElement.dataset['theme'] === 'dark'));
   }
 

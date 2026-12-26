@@ -1,12 +1,8 @@
 <div class="head">
-  <h2 appReveal>{{ t('Sipariş yönetimi') }}</h2>
-  <span class="plan">{{ t('Planlanan proje') }}</span>
+  <h3 class="sub" appReveal>{{ t('Sipariş Yönetimi') }}</h3>
+  <span class="plan">{{ t('Arayüz taslağı') }}</span>
 </div>
-<p class="lead" appReveal>{{ t('Angular, .NET ve SQL Server’ı bir arada gösterecek açık kaynak bir proje planlıyorum. Bu ekran ilk taslağı, şimdilik örnek verilerle çalışıyor.') }}</p>
-<app-info-note [label]="t('Bu projede ne planlanıyor?')">
-  <p>{{ t('Siparişlerin listelendiği, filtrelendiği ve durumunun canlı takip edildiği bir uygulama planlıyorum. Arayüzü Angular, API’si .NET, veritabanı SQL Server olacak. Sipariş durumu SignalR ile güncellenecek, testleri ve kurulum adımları da projede yer alacak.') }}</p>
-  <p><strong>{{ t('Not:') }}</strong> {{ t('Buradaki ekran geçici bir taslak. Proje tamamlanınca kaldırılacak, yerine çalışan uygulama ve kaynak kodu gelecek.') }}</p>
-</app-info-note>
+<p class="lead" appReveal>{{ t('Sipariş listesi, filtre ve durum güncellemesi için hazırladığım arayüz taslağı. Örnek verilerle çalışıyor.') }}</p>
 
 <div class="app" appReveal>
   <div class="url">
@@ -49,7 +45,7 @@
       </div>
     </div>
     <aside [attr.aria-label]="t('Sipariş ayrıntısı')">
-      <h3>{{ t('Sipariş {id}', { id: selected().id }) }}</h3>
+      <h4>{{ t('Sipariş {id}', { id: selected().id }) }}</h4>
       <dl>
         <dt>{{ t('Müşteri') }}</dt><dd>{{ selected().customer }}</dd>
         <dt>{{ t('Ürün') }}</dt><dd>{{ selected().quantity }} × {{ t(selected().product) }}</dd>
@@ -66,10 +62,4 @@
     </aside>
   </div>
   <p class="log" role="status">{{ message() }}</p>
-</div>
-
-<div class="tri" appReveal>
-  <div style="--c: var(--ui)"><h3>Angular</h3><p>{{ t('Liste, filtre, sayfalama ve sipariş ayrıntısı. Ekran durumu Signals ile tutulacak.') }}</p></div>
-  <div style="--c: var(--api)"><h3>.NET</h3><p>{{ t('Minimal API ve MediatR. Sipariş durumu değiştiğinde ekranlar SignalR ile güncellenecek.') }}</p></div>
-  <div style="--c: var(--db)"><h3>SQL Server</h3><p>{{ t('EF Core ile şema ve örnek veri. Docker Compose ile tek komutta kurulacak.') }}</p></div>
 </div>

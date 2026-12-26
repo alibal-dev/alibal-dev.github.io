@@ -1,22 +1,20 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { site } from '../content/portfolio.tr';
 import { I18n, Text } from '../core/i18n';
 import { Passage } from './passage/passage';
 import { Emblem } from './passage/passage.renderer';
 
-/** Projelerin girişi: ışık üçe bölünür, her biri bir projenin katmanına iner. */
+/** Denemelerin girişi: ışık üçe bölünür, her biri bir denemenin katmanına iner. */
 @Component({
-  selector: 'app-project-index',
+  selector: 'app-lab-index',
   imports: [RouterLink, Passage],
   template: `
-    <app-passage [name]="t('Öne çıkan projeler')" path="/projects" fold="project">
+    <app-passage [name]="t('Teknik Denemeler')" path="/labs" fold="labs">
       <ul>
-        @for (p of projects; track $index) {
+        @for (p of labs; track p.id) {
           <li>
             <span class="slot" [attr.data-emblem]="p.emblem"></span>
-            @if (p.id) {<a [routerLink]="i18n.home" [fragment]="p.id"><strong>{{ p.name }}</strong><span>{{ t(p.kind) }}</span></a>}
-            @else {<div class="empty"><strong>{{ p.name }}</strong><span>{{ t(p.kind) }}</span></div>}
+            <a [routerLink]="i18n.home" [fragment]="p.id"><strong>{{ t(p.name) }}</strong><span>{{ t(p.kind) }}</span></a>
           </li>
         }
       </ul>
@@ -26,11 +24,10 @@ import { Emblem } from './passage/passage.renderer';
     :host { display: block; }
     ul { display: grid; grid-template-columns: repeat(3, 160px); gap: 20px; margin: 0; padding: 0; list-style: none; }
     .slot { display: block; width: 150px; aspect-ratio: 6.1 / 4.9; margin-bottom: 10px; }
-    a, .empty { display: grid; gap: 2px; text-decoration: none; }
-    .empty strong { color: var(--mute); }
+    a { display: grid; gap: 2px; text-decoration: none; }
     a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
     strong { font-size: 17px; font-weight: 620; letter-spacing: -.015em; line-height: 1.3; }
-    a span, .empty span { color: var(--mute); font-size: 15px; }
+    a span { color: var(--mute); font-size: 15px; }
     /* Başlığın yanına sığmayınca altına iner. */
     @media (max-width: 1200px) {
       app-passage { --head: column; --head-align: flex-start; }
@@ -44,13 +41,12 @@ import { Emblem } from './passage/passage.renderer';
     }
   `,
 })
-export class ProjectIndex {
+export class LabIndex {
   protected readonly i18n = inject(I18n);
   protected readonly t = this.i18n.t;
-  private readonly all: { id: string; name: string; kind: Text; emblem: Emblem }[] = [
-    { id: 'platform', name: this.i18n.content.platform.title, kind: 'Kişisel proje', emblem: 'blocks' },
-    { id: 'orders', name: this.t('Sipariş yönetimi'), kind: 'Planlanıyor', emblem: 'ui' },
-    { id: '', name: this.t('Sıradaki proje'), kind: 'Hazırlık aşamasında', emblem: 'empty' },
+  protected readonly labs: { id: string; name: Text; kind: Text; emblem: Emblem }[] = [
+    { id: 'gateway', name: 'API Gateway', kind: 'Simülasyon', emblem: 'api' },
+    { id: 'code', name: 'Listenin Arkasındaki Kod', kind: 'Kod örneği', emblem: 'db' },
+    { id: 'orders', name: 'Sipariş Yönetimi', kind: 'Arayüz taslağı', emblem: 'ui' },
   ];
-  protected readonly projects = this.all.filter((p) => p.id !== 'orders' || site.showPlannedProject);
 }

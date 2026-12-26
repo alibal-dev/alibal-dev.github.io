@@ -64,13 +64,13 @@ export class Experience {
   selector: 'app-about',
   imports: [Reveal, Fold, Passage],
   template: `
-    <app-passage [name]="t('Hakkımda')" path="/about" emblem="blocks" fold="about" />
+    <app-passage [name]="t('Hakkımda')" path="/about" emblem="ui" fold="about" />
     <app-fold name="about">
     <div class="bio" appReveal>
       <p>{{ t('2025’te Altınbaş Üniversitesi Bilgisayar Mühendisliği’nden mezun oldum. Öğrenciyken InterPacs ve MIA Teknoloji’de web ve mobil geliştirme stajları yaptım.') }}</p>
       <p>{{ t('Temmuz 2025’ten beri SoSmart Teknoloji’de web alanında full-stack çalışıyorum. Bir işin arayüzünde de, backend’inde de, veritabanında da görev alıyorum. Harici servis entegrasyonları ve SignalR ile gerçek zamanlı iletişim konularında da deneyimim var. Türkçe ana dilim, İngilizcem profesyonel çalışma yeterliliğinde.') }}</p>
     </div>
-    <h3 appReveal>{{ t('Kullandığım teknolojiler') }}</h3>
+    <h3 appReveal>{{ t('Kullandığım Teknolojiler') }}</h3>
     <table appReveal><tbody>
       @for (s of skills; track s.name) {<tr [style.--c]="s.color"><th scope="row">{{ s.name }}</th><td>{{ s.items }}</td></tr>}
     </tbody></table>
@@ -109,8 +109,7 @@ export class About {
     </div>
   `,
   styles: `
-    /* Sayfanın sonu: ekranın yarısını geçer ki en altta seçili bölüm İletişim olsun. */
-    :host { display: grid; align-items: center; min-height: 56svh; margin-top: clamp(84px, 11vw, 124px); padding-block: clamp(64px, 8vw, 96px); }
+    :host { display: block; margin-top: clamp(84px, 11vw, 124px); padding-block: clamp(44px, 5vw, 64px) clamp(20px, 2.4vw, 32px); }
     .lead { color: #c3d0dd; }
     .mail { display: inline-block; margin: 22px 0 26px; font-size: clamp(23px, 4.6vw, 54px); font-weight: 640; letter-spacing: -.035em; line-height: 1.2; overflow-wrap: anywhere; text-decoration: none; background: linear-gradient(90deg, #ff7a9c, #ae9cff 50%, #6cc3f5) 0 100% / 100% 4px no-repeat; transition: background-size .5s var(--ease); }
     .mail:hover { background-size: 100% 12px; }

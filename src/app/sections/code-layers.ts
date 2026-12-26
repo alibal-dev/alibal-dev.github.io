@@ -11,7 +11,7 @@ import { RunButton } from './run-button';
   selector: 'app-code-layers',
   imports: [Reveal, RunButton],
   template: `
-    <h2 appReveal>{{ t('Listenin arkasındaki kod') }}</h2>
+    <h3 class="sub" appReveal>{{ t('Listenin Arkasındaki Kod') }}</h3>
     <p class="lead" appReveal>{{ t('Sipariş listesi ekrana gelene kadar dört katmandan geçiyor. Her birinin kısa bir örneği burada.') }}</p>
     <fieldset appReveal class="pick">
       <legend class="sr">{{ t('Kod katmanı') }}</legend>
@@ -25,7 +25,7 @@ import { RunButton } from './run-button';
     <div class="split" #stage [style.--c]="layer().color">
       <div>
         @for (item of [layer()]; track item.id) {
-          <div class="copy"><h3>{{ item.title }}</h3><p class="mute">{{ item.text }}</p></div>
+          <div class="copy"><h4>{{ item.title }}</h4><p class="mute">{{ item.text }}</p></div>
         }
       </div>
       <div class="editor">
@@ -43,7 +43,7 @@ import { RunButton } from './run-button';
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
     .pick { margin-top: 36px; }
     .split { display: grid; grid-template-columns: 4fr 8fr; gap: 40px; margin-top: 32px; }
-    h3 { font-size: 27px; margin-bottom: 12px; }
+    h4 { font-size: 27px; margin-bottom: 12px; }
     .copy { animation: slide .45s var(--ease); min-height: 170px; }
     .editor { border-radius: 10px; overflow: hidden; background: var(--code); color: #e8eaee; min-width: 0; border-top: 4px solid var(--c); transition: border-color .4s; }
     .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 4px 26px; border-bottom: 1px solid #ffffff24; color: #a9b8c8; font-size: 15px; font-weight: 580; }

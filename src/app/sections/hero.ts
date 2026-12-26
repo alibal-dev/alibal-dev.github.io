@@ -37,7 +37,7 @@ import { StackSceneRenderer } from './stack-scene.renderer';
     <canvas #intro class="intro" aria-hidden="true" [hidden]="!opening()"></canvas>
   `,
   styles: `
-    :host { display: grid; align-items: center; position: relative; min-height: min(100svh - 68px, 860px); }
+    :host { display: grid; align-items: center; position: relative; min-height: min(100svh - var(--bar), 860px); }
     canvas.intro { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; pointer-events: none; }
     canvas.intro[hidden] { display: none; }
     .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding-block: 48px 72px; }

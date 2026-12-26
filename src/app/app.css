@@ -21,7 +21,14 @@ nav a:hover, nav a.on { background-size: 100% 2px; }
 :host-context([data-theme='dark']) .moon, :host-context([data-theme='light']) .sun { display: none; }
 
 @media (max-width: 1160px) { .lang + .icon { margin-left: -10px; } }
-@media (max-width: 1000px) { header .wrap { gap: 14px; font-size: 15.5px; } nav { gap: 13px; } .opt { display: none; } }
 @media (min-width: 1001px) and (max-width: 1160px) { header .wrap { gap: 16px; font-size: 15px; } nav { gap: 15px; } }
-@media (max-width: 399px) { header .wrap { gap: 9px; font-size: 14px; } nav { gap: 9px; } .icon { width: 40px; margin-right: -9px; } .icon.lang { width: 30px; font-size: 14px; } .lang + .icon { margin-left: -5px; } }
-@media (max-width: 359px) { header .wrap { gap: 6px; font-size: 12px; } nav { gap: 6px; } }
+@media (max-width: 1000px) {
+  header .wrap { flex-wrap: wrap; gap: 0 14px; }
+  header app-cv-menu { margin-block: 12px; }
+  /* Bağlantılar yana kayar, kenarlardaki solma devamı olduğunu gösterir. */
+  nav { order: 1; position: relative; flex: 0 0 calc(100% + 40px); gap: 24px; height: 44px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; white-space: nowrap; mask: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: none; align-self: start; padding: 8px 0 7px; }
+  nav a:last-child { margin-right: 24px; }
+}
+@media (max-width: 359px) { header .wrap { column-gap: 10px; } }

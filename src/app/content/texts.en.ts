@@ -4,11 +4,10 @@ export const texts = {
   'İçeriğe geç': 'Skip to content',
   'Ana menü': 'Main menu',
   Deneyim: 'Experience',
-  Proje: 'Project',
+  Projeler: 'Projects',
   Gateway: 'Gateway',
-  Hakkımda: 'About me',
+  Hakkımda: 'About Me',
   İletişim: 'Contact',
-  Tasarım: 'Design',
   'Açık temaya geç': 'Switch to light theme',
   'Koyu temaya geç': 'Switch to dark theme',
   'Sayfada ilerle': 'Move through the page',
@@ -27,6 +26,13 @@ export const texts = {
   'C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.':
     'I build backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.',
   Deneyimim: 'Experience',
+  'Öne Çıkan Projeler': 'Featured Projects',
+  Simülasyon: 'Simulation',
+  'Kod örneği': 'Code sample',
+  'Arayüz taslağı': 'Interface draft',
+  'Tasarım denemesi: koltuk seçimi ve bilet': 'Design experiment: seat selection and ticket',
+  'Teknik denemelere dön': 'Back to the labs',
+  'Sipariş listesi, filtre ve durum güncellemesi için hazırladığım arayüz taslağı. Örnek verilerle çalışıyor.': 'An interface draft for an order list with filters and status updates. It runs on sample data.',
   'Bir istek Angular arayüzünden .NET API’ye, oradan SQL Server’a gider ve yanıt ekrana döner.':
     'A request travels from the Angular interface to the .NET API, then to SQL Server, and the response returns to the screen.',
   '20 kayıt': '20 rows',
@@ -38,30 +44,17 @@ export const texts = {
     'I graduated in Computer Engineering from Altınbaş University in 2025. As a student I did web and mobile development internships at InterPacs and MIA Teknoloji.',
   'Temmuz 2025’ten beri SoSmart Teknoloji’de web alanında full-stack çalışıyorum. Bir işin arayüzünde de, backend’inde de, veritabanında da görev alıyorum. Harici servis entegrasyonları ve SignalR ile gerçek zamanlı iletişim konularında da deneyimim var. Türkçe ana dilim, İngilizcem profesyonel çalışma yeterliliğinde.':
     'Since July 2025 I have been working as a full-stack web developer at SoSmart Teknoloji. I take part in the interface, the backend and the database. I also have experience with external service integrations and real-time communication with SignalR. Turkish is my native language, and I have professional working proficiency in English.',
-  'Kullandığım teknolojiler': 'Technologies I use',
+  'Kullandığım Teknolojiler': 'Technologies I Use',
   'Bir pozisyon ya da proje hakkında konuşmak için bana e-posta gönderebilirsiniz.': 'If you would like to talk about a position or a project, send me an email.',
   Kopyalandı: 'Copied',
   'Adresi kopyala': 'Copy address',
   'CV (Türkçe)': 'CV (Turkish)',
   'Adres seçildi, Ctrl+C ile kopyalayabilirsin.': 'The address is selected. Press Ctrl+C to copy it.',
 
-  // Projeler
-  'Öne çıkan projeler': 'Featured projects',
-  'Sıradaki proje': 'Next project',
-  'Kişisel proje': 'Personal project',
-  Planlanıyor: 'Planned',
-  'Hazırlık aşamasında': 'In preparation',
-
-  // Teknik denemeler ve çözülen problemler
+  // Teknik denemeler
   Denemeler: 'Labs',
-  'Teknik denemeler': 'Engineering labs',
-  'Backend ve veritabanı tarafındaki konuları deneyerek anlatan küçük örnekler.': 'Small hands-on examples of backend and database topics.',
+  'Teknik Denemeler': 'Engineering Labs',
   SQL: 'SQL',
-  'Sorgu ve indeks denemesi': 'Query and index experiment',
-  SignalR: 'SignalR',
-  'Canlı bağlantı denemesi': 'Live connection experiment',
-  'Çözdüğüm problemler': 'Case studies',
-  'Yazılım geliştirirken karşılaştığım sorunlar: sorun neydi, nasıl çözdüm, ne değişti?': 'Problems I ran into while building software: what was wrong, how I solved it and what changed.',
 
   // Yönetim platformu
   Modül: 'Module',
@@ -94,7 +87,7 @@ export const texts = {
   'Teslim alındı': 'Delivered',
   'Stok {n} adede çıktı, uyarı kapandı.': 'Stock is back up to {n} pieces and the alert is closed.',
   'Baştan oynat': 'Play again',
-  '36 adet çık': 'Take out 36',
+  '36 adet çıkış yap': 'Take out 36',
   'Önerileni seç': 'Pick the suggested one',
   'Sonraki adım': 'Next step',
 
@@ -158,16 +151,7 @@ export const texts = {
   Yönetici: 'Admin',
 
   // Sipariş taslağı
-  'Sipariş yönetimi': 'Order management',
-  'Planlanan proje': 'Planned project',
-  'Angular, .NET ve SQL Server’ı bir arada gösterecek açık kaynak bir proje planlıyorum. Bu ekran ilk taslağı, şimdilik örnek verilerle çalışıyor.':
-    'I am planning an open-source project that shows Angular, .NET and SQL Server working together. This screen is the first draft and runs on sample data for now.',
-  'Bu projede ne planlanıyor?': 'What is planned for this project?',
-  'Siparişlerin listelendiği, filtrelendiği ve durumunun canlı takip edildiği bir uygulama planlıyorum. Arayüzü Angular, API’si .NET, veritabanı SQL Server olacak. Sipariş durumu SignalR ile güncellenecek, testleri ve kurulum adımları da projede yer alacak.':
-    'I am planning an app where orders are listed, filtered and tracked live. The interface will use Angular, the API .NET and the database SQL Server. Order status will update through SignalR, and the project will include tests and setup steps.',
-  'Not:': 'Note:',
-  'Buradaki ekran geçici bir taslak. Proje tamamlanınca kaldırılacak, yerine çalışan uygulama ve kaynak kodu gelecek.':
-    'This screen is a temporary draft. When the project is finished, the working app and its source code will replace it.',
+  'Sipariş Yönetimi': 'Order Management',
   '{n} kayıt': '{n} rows',
   'Müşteri ara': 'Search customer',
   Durum: 'Status',
@@ -188,9 +172,6 @@ export const texts = {
   Hazırlanıyor: 'Preparing',
   Kargoda: 'Shipped',
   'Teslim edildi': 'Delivered',
-  'Liste, filtre, sayfalama ve sipariş ayrıntısı. Ekran durumu Signals ile tutulacak.': 'List, filters, paging and order details. Screen state will be kept in signals.',
-  'Minimal API ve MediatR. Sipariş durumu değiştiğinde ekranlar SignalR ile güncellenecek.': 'Minimal APIs and MediatR. When an order changes status, screens will update through SignalR.',
-  'EF Core ile şema ve örnek veri. Docker Compose ile tek komutta kurulacak.': 'Schema and sample data with EF Core. Docker Compose will set it up with one command.',
   'SignalR: güncelleme bekleniyor': 'SignalR: waiting for an update',
   'SignalR: bekleyen sipariş kalmadı': 'SignalR: no pending orders left',
   'SignalR: {id} numaralı sipariş güncellendi, yeni durum: {status}': 'SignalR: order {id} was updated, new status: {status}',
@@ -202,14 +183,14 @@ export const texts = {
   'Sırt çantası': 'Backpack',
 
   // Kod katmanları
-  'Listenin arkasındaki kod': 'The code behind the list',
+  'Listenin Arkasındaki Kod': 'The Code Behind the List',
   'Sipariş listesi ekrana gelene kadar dört katmandan geçiyor. Her birinin kısa bir örneği burada.':
     'The order list passes through four layers before it reaches the screen. Here is a short example of each.',
   'Kod katmanı': 'Code layer',
   'Örnek {name} kodu': 'Sample {name} code',
 
   // Gateway
-  'API gateway': 'API gateway',
+  'API Gateway': 'API Gateway',
   'Gateway, istemcilerle servisler arasındaki ortak giriş noktasıdır. Özellikleri açıp kapat, bir sunucuyu durdur, trafiğin nasıl değiştiğini izle.':
     'A gateway is the shared entry point between clients and services. Turn features on and off, stop a server and watch how the traffic changes.',
   'Gateway özellikleri': 'Gateway features',
@@ -244,16 +225,12 @@ export const texts = {
   '{server}, denetimsiz geçti': '{server}, passed unchecked',
 
   // Tasarım sayfası
-  'Tasarım denemeleri': 'Design lab',
-  'Arayüz ve animasyon üzerine küçük bir çalışma.': 'A small study in interface and animation.',
-  'Bu tasarımda ne hedefleniyor?': 'What is this design for?',
+  'Tasarım Denemeleri': 'Design Lab',
   'Küçük animasyonların bir işlemi nasıl daha anlaşılır yapabileceğini göstermeyi hedefliyorum.':
     'I want to show how small animations can make a task easier to follow.',
-  'Bu geçici bir örnek. İleride kaldırılacak, yerine gerçek projelerden arayüz çalışmaları gelecek.':
-    'This is a temporary example. Interface work from real projects will replace it later.',
   'Yaz Konseri': 'Summer Concert',
   'Açık Hava Sahnesi': 'Open Air Stage',
-  'Koltuk seçimi ve bilet': 'Seat selection and ticket',
+  'Koltuk Seçimi ve Bilet': 'Seat Selection and Ticket',
   'En fazla dört koltuk seç, sonra düğmeyi basılı tutarak onayla.': 'Pick up to four seats, then hold the button to confirm.',
   Sahne: 'Stage',
   '{row} sırası, {price} TL': 'Row {row}, {price} TL',

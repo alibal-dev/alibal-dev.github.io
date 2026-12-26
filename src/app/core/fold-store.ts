@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export type FoldId = 'experience' | 'project' | 'labs' | 'cases' | 'design' | 'about';
+export type FoldId = 'experience' | 'project' | 'labs' | 'about';
 const KEY = 'folded';
 
 /** Ziyaretçinin katladığı bölümler. Seçim tarayıcıda saklanır. */

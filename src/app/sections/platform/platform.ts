@@ -13,7 +13,7 @@ import { ruleSource } from './rules.source';
   selector: 'app-platform',
   imports: [Reveal, CodePanel, PurchaseScene, RequestScene, DeviceScene, NuclearScene, AccessScene],
   template: `
-    <h2 appReveal>{{ project.title }}</h2>
+    <h3 class="sub" appReveal>{{ project.title }}</h3>
     <p class="lead" appReveal>{{ project.summary }}</p>
     <p class="tech" appReveal>{{ project.tech }}</p>
     <div class="modules" appReveal>

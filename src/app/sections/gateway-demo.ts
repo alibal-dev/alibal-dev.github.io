@@ -28,7 +28,7 @@ const SERVICES: ServiceId[] = ['orders', 'orders', 'ai', 'users'];
   selector: 'app-gateway-demo',
   imports: [Reveal],
   template: `
-    <h2 appReveal>{{ t('API gateway') }}</h2>
+    <h3 class="sub" appReveal>{{ t('API Gateway') }}</h3>
     <p class="lead" appReveal>{{ t('Gateway, istemcilerle servisler arasındaki ortak giriş noktasıdır. Özellikleri açıp kapat, bir sunucuyu durdur, trafiğin nasıl değiştiğini izle.') }}</p>
     <div class="board" appReveal>
       <fieldset>

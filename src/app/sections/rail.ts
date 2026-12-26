@@ -5,11 +5,9 @@ import { I18n, Text } from '../core/i18n';
 
 const SECTIONS: { id: string; label: Text }[] = [
   { id: 'experience', label: 'Deneyim' },
-  { id: 'project', label: 'Öne çıkan projeler' },
-  { id: 'labs', label: 'Teknik denemeler' },
-  { id: 'cases', label: 'Çözdüğüm problemler' },
-  { id: 'design', label: 'Tasarım denemeleri' },
   { id: 'about', label: 'Hakkımda' },
+  { id: 'project', label: 'Öne Çıkan Projeler' },
+  { id: 'labs', label: 'Teknik Denemeler' },
   { id: 'contact', label: 'İletişim' },
 ];
 /** Karenin boyu; yol bunun kadar kısadır. */

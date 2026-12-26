@@ -7,8 +7,6 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/ali-bal-dev/',
   /** public/cv içindeki dosyalar. Telefon numarası içermez. */
   cv: { tr: 'cv/Ali-Bal-CV-TR.pdf', en: 'cv/Ali-Bal-CV-EN.pdf' },
-  /** Sipariş uygulaması yayına çıkmadan site yayınlanacaksa false yap. */
-  showPlannedProject: true,
 };
 
 export interface CodeLayer {
@@ -27,7 +25,7 @@ export const codeLayers: CodeLayer[] = [
     id: 'angular',
     label: 'Angular',
     color: 'var(--ui)',
-    title: 'Listeyi isteyen ekran',
+    title: 'Listeyi İsteyen Ekran',
     text: 'Sayfa değiştiğinde yeni liste istenir. Önceki istek hâlâ sürüyorsa switchMap onu iptal eder.',
     code: `private http = inject(HttpClient);
 page = signal(1);
@@ -44,7 +42,7 @@ orders = toSignal(
     id: 'dotnet',
     label: '.NET',
     color: 'var(--api)',
-    title: 'İsteği karşılayan API',
+    title: 'İsteği Karşılayan API',
     text: 'Carter modülü adresi tanımlar. MediatR isteği ilgili sorguya iletir, API katmanında iş kuralı kalmaz.',
     code: `public class OrdersModule : ICarterModule
 {
@@ -61,7 +59,7 @@ orders = toSignal(
     id: 'efcore',
     label: 'EF Core',
     color: 'var(--api)',
-    title: 'Veriyi seçen sorgu',
+    title: 'Veriyi Seçen Sorgu',
     text: 'Aktif siparişleri yeniden eskiye sıralar. Yalnızca istenen sayfayı ve ekranda gereken alanları çeker.',
     code: `return await db.Orders
   .Where(o => o.IsActive)
@@ -77,7 +75,7 @@ orders = toSignal(
     id: 'sql',
     label: 'SQL',
     color: 'var(--db)',
-    title: 'Veritabanında çalışan SQL',
+    title: 'Veritabanında Çalışan SQL',
     text: 'LINQ sorgusunun SQL Server’daki karşılığı. Sayfalama veritabanında yapılır, bütün tablo belleğe alınmaz.',
     code: `SELECT o.Id, o.Title
 FROM Orders AS o
@@ -97,25 +95,25 @@ export const job = {
   work: [
     { title: 'Hastane Bilgi Yönetim Sistemi', text: 'Klinik ve idari modüller geliştirdim, üstlendiğim modüllerin backend’ini veritabanından API’ye kadar yazdım.', tech: 'C#, ASP.NET Core, SQL Server, CQRS, SignalR' },
     { title: 'API Gateway', text: 'İç yapay zekâ servislerine erişim sağlayan ve canlıda çalışan gateway’i tasarlayıp geliştirdim.', tech: '.NET 10, YARP, JWT' },
-    { title: 'Web arayüzü', text: 'İşe kurumsal arayüzler geliştirerek başladım, şu anda arayüz, backend ve veritabanında birlikte çalışıyorum.', tech: 'Angular, TypeScript, PrimeNG, RxJS' },
+    { title: 'Web Arayüzü', text: 'İşe kurumsal arayüzler geliştirerek başladım, şu anda arayüz, backend ve veritabanında birlikte çalışıyorum.', tech: 'Angular, TypeScript, PrimeNG, RxJS' },
   ],
 };
 
 export const platform = {
-  title: 'Web tabanlı yönetim platformu',
+  title: 'Web Tabanlı Yönetim Platformu',
   summary: 'Stok, talep, satın alma, cihaz takibi, nükleer tıp ve personel gibi modülleri tek yerde toplayan kişisel projem. Geliştirmeye devam ediyorum.',
   tech: 'Angular 22, TypeScript 6, PrimeNG 22, Tailwind CSS 4',
   modules: [
-    { id: 'purchase', name: 'Stok ve satın alma', text: 'Biten ürün, uyarıdan teslimata kadar aynı zincirde ilerler.' },
-    { id: 'request', name: 'Talep ve onay', text: 'Birimler depodan malzeme ister. Onay sırası atlanamaz, eksik teslim edilen talep açık kalır.' },
-    { id: 'device', name: 'Cihaz takibi', text: 'Her cihazın kalibrasyon süresi izlenir, yaklaşan ve geciken cihazlar ayrılır.' },
-    { id: 'nuclear', name: 'Nükleer tıp', text: 'Radyoaktif malzeme rafta beklerken de azalır, stok saate göre hesaplanır.' },
-    { id: 'access', name: 'Roller ve yetkiler', text: 'Kullanıcının göreceği menü, rolüne verilen yetkilerden oluşur.' },
+    { id: 'purchase', name: 'Stok ve Satın Alma', text: 'Biten ürün, uyarıdan teslimata kadar aynı zincirde ilerler.' },
+    { id: 'request', name: 'Talep ve Onay', text: 'Birimler depodan malzeme ister. Onay sırası atlanamaz, eksik teslim edilen talep açık kalır.' },
+    { id: 'device', name: 'Cihaz Takibi', text: 'Her cihazın kalibrasyon süresi izlenir, yaklaşan ve geciken cihazlar ayrılır.' },
+    { id: 'nuclear', name: 'Nükleer Tıp', text: 'Radyoaktif malzeme rafta beklerken de azalır, stok saate göre hesaplanır.' },
+    { id: 'access', name: 'Roller ve Yetkiler', text: 'Kullanıcının göreceği menü, rolüne verilen yetkilerden oluşur.' },
   ],
   parts: [
-    { name: 'Ortak bileşenler', color: 'var(--ui)', text: 'Ekranlarda yeniden kullanılabilen özel tablo, sekme ve tarih seçici bileşenleri yazdım.' },
-    { name: 'Veri yönetimi', color: 'var(--api)', text: 'Ortak verileri NgRx Signals ile yönettim. Mock veri ile REST API arasında yapılandırılabilir geçiş ekledim.' },
-    { name: 'Backend ve veritabanı', color: 'var(--db)', text: '.NET stok iş kurallarına, entegrasyon testlerine ve SQL Server veritabanının kurulmasına katkı sağladım.' },
+    { name: 'Ortak Bileşenler', color: 'var(--ui)', text: 'Ekranlarda yeniden kullanılabilen özel tablo, sekme ve tarih seçici bileşenleri yazdım.' },
+    { name: 'Veri Yönetimi', color: 'var(--api)', text: 'Ortak verileri NgRx Signals ile yönettim. Mock veri ile REST API arasında yapılandırılabilir geçiş ekledim.' },
+    { name: 'Backend ve Veritabanı', color: 'var(--db)', text: '.NET stok iş kurallarına, entegrasyon testlerine ve SQL Server veritabanının kurulmasına katkı sağladım.' },
   ],
 };
 
@@ -131,7 +129,7 @@ export const education = [
 
 export const skills = [
   { name: 'Backend', color: 'var(--api)', items: 'C#, .NET 8/10, ASP.NET Core, Minimal API, Carter, CQRS, MediatR, FluentValidation' },
-  { name: 'Veri erişimi', color: 'var(--db)', items: 'EF Core, LINQ, SQL Server, T-SQL, Repository Pattern' },
+  { name: 'Veri Erişimi', color: 'var(--db)', items: 'EF Core, LINQ, SQL Server, T-SQL, Repository Pattern' },
   { name: 'Entegrasyon', color: 'var(--api)', items: 'REST, SOAP/WCF, SignalR, YARP, JWT, SSE' },
   { name: 'Frontend', color: 'var(--ui)', items: 'Angular, TypeScript, RxJS, PrimeNG' },
   { name: 'Araçlar', color: 'var(--mute)', items: 'Git, Azure DevOps Boards ve Repos, Postman, Claude Code, Codex, Antigravity' },

@@ -3,8 +3,8 @@
 <header class="navy">
   <div class="wrap">
     <a class="me" [routerLink]="i18n.home">Ali Bal<i></i></a>
-    <nav [attr.aria-label]="t('Ana menü')">
-      @for (link of links; track link.id) {<a [routerLink]="i18n.home" [fragment]="link.id" [class.opt]="!link.small" [class.on]="active() === link.id">{{ t(link.label) }}</a>}
+    <nav #nav [attr.aria-label]="t('Ana menü')">
+      @for (link of links; track link.id) {<a [routerLink]="i18n.home" [fragment]="link.id" [class.on]="active() === link.id">{{ t(link.label) }}</a>}
     </nav>
     <app-cv-menu />
     <a class="icon lang" [href]="other()" [attr.hreflang]="i18n.lang === 'tr' ? 'en' : 'tr'" [attr.lang]="i18n.lang === 'tr' ? 'en' : 'tr'" [attr.aria-label]="i18n.lang === 'tr' ? 'English' : 'Türkçe'">{{ i18n.lang === 'tr' ? 'EN' : 'TR' }}</a>

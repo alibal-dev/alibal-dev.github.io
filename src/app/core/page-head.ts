@@ -1,32 +1,42 @@
 import { DOCUMENT } from '@angular/common';
-import { inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
-import { I18n, homes, Lang } from './i18n';
+import { I18n, Lang, PageId, pages } from './i18n';
 
 const SITE = 'https://alibal-dev.github.io';
 
-/** Sayfa dilini, dil sürümlerinin bağlantılarını ve İngilizce sayfanın tanıtım bilgilerini yazar. */
-export function setPageHead(): void {
-  const doc = inject(DOCUMENT);
-  const meta = inject(Meta);
-  const { lang } = inject(I18n);
-  doc.documentElement.lang = lang;
+/** Sayfa dilini, asıl adresini, dil sürümlerini ve İngilizce sayfanın tanıtım bilgilerini yazar. */
+@Injectable({ providedIn: 'root' })
+export class PageHead {
+  private readonly doc = inject(DOCUMENT);
+  private readonly meta = inject(Meta);
+  private readonly lang = inject(I18n).lang;
 
-  if (!doc.head.querySelector('link[hreflang]')) {
-    (['tr', 'en'] as Lang[]).forEach((code) => {
-      const link = doc.createElement('link');
-      link.setAttribute('rel', 'alternate');
-      link.setAttribute('hreflang', code);
-      link.setAttribute('href', SITE + homes[code]);
-      doc.head.appendChild(link);
-    });
+  update(page: PageId): void {
+    const { doc, meta, lang } = this;
+    doc.documentElement.lang = lang;
+    const url = SITE + pages[page][lang];
+    this.link('canonical', url);
+    (['tr', 'en'] as Lang[]).forEach((code) => this.link('alternate', SITE + pages[page][code], code));
+    meta.updateTag({ property: 'og:url', content: url });
+
+    if (lang === 'tr') return;
+    meta.updateTag({ name: 'description', content: 'Ali Bal is a Full-Stack Developer who builds backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.' });
+    meta.updateTag({ property: 'og:title', content: 'Ali Bal | Full-Stack Developer' });
+    meta.updateTag({ property: 'og:description', content: 'Full-stack development with Angular, .NET and SQL Server.' });
+    meta.updateTag({ property: 'og:locale', content: 'en_US' });
+    meta.updateTag({ property: 'og:image:alt', content: 'Ali Bal, Full-Stack Developer' });
   }
 
-  if (lang === 'tr') return;
-  meta.updateTag({ name: 'description', content: 'Ali Bal is a Full-Stack Developer who builds backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.' });
-  meta.updateTag({ property: 'og:title', content: 'Ali Bal | Full-Stack Developer' });
-  meta.updateTag({ property: 'og:description', content: 'Full-stack development with Angular, .NET and SQL Server.' });
-  meta.updateTag({ property: 'og:url', content: SITE + homes.en });
-  meta.updateTag({ property: 'og:locale', content: 'en_US' });
-  meta.updateTag({ property: 'og:image:alt', content: 'Ali Bal, Full-Stack Developer' });
+  private link(rel: string, href: string, lang?: Lang): void {
+    const { head } = this.doc;
+    let link = head.querySelector(`link[rel=${rel}]${lang ? `[hreflang=${lang}]` : ''}`);
+    if (!link) {
+      link = this.doc.createElement('link');
+      link.setAttribute('rel', rel);
+      if (lang) link.setAttribute('hreflang', lang);
+      head.appendChild(link);
+    }
+    link.setAttribute('href', href);
+  }
 }

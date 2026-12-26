@@ -13,7 +13,7 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
   template: `
     <div class="grid" appReveal>
       <div>
-        <h3>{{ t('Koltuk seçimi ve bilet') }}</h3>
+        <h2>{{ t('Koltuk Seçimi ve Bilet') }}</h2>
         <p class="mute">{{ t('En fazla dört koltuk seç, sonra düğmeyi basılı tutarak onayla.') }}</p>
         <div class="hall">
           <p class="scene" aria-hidden="true">{{ t('Sahne') }}</p>
@@ -46,7 +46,7 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
         <div class="paper">
           @if (ticket(); as printed) {
             <div class="ticket" animate.enter="print">
-              <div class="main"><p>{{ t('14 Temmuz, 21.00') }}</p><h4>{{ t('Yaz Konseri') }}</h4><p>{{ t('Açık Hava Sahnesi') }}</p><div class="code" aria-hidden="true"></div></div>
+              <div class="main"><p>{{ t('14 Temmuz, 21.00') }}</p><h3>{{ t('Yaz Konseri') }}</h3><p>{{ t('Açık Hava Sahnesi') }}</p><div class="code" aria-hidden="true"></div></div>
               <div class="stub"><p>{{ t('Koltuk') }}</p><strong>{{ printed.seats }}</strong><p>{{ printed.total }} TL</p></div>
             </div>
           } @else {

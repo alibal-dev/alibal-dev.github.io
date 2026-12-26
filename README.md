@@ -1,30 +1,38 @@
-# Ali Bal portfolyo
+# Ali Bal | Portfolyo
 
-Angular 22 ile yazılmış, statik üretilen kişisel site.
+Kişisel sitem: **https://alibal-dev.github.io** ([English](https://alibal-dev.github.io/en/))
+
+![Ali Bal, Full-Stack Developer](public/ali-bal.png)
+
+Angular ile yazdım, sayfalar derleme sırasında statik HTML olarak üretiliyor.
+
+## Sitede neler var?
+
+- **API gateway simülasyonu:** Doğrulama, istek sınırı, yük dengeleme ve sağlık kontrolü açılıp kapatılabiliyor
+- **Yönetim platformu:** İş kurallarını çalıştıran beş küçük modül ve kodları
+- **Listenin arkasındaki kod:** Aynı isteğin Angular, .NET, EF Core ve SQL katmanları
+
+## Teknik notlar
+
+- Angular 22, standalone bileşenler, signals, zoneless
+- Canvas ile çizilen izometrik sahneler, ek animasyon kütüphanesi yok
+- Türkçe ve İngilizce, eksik çeviri derlemeyi durdurur
+- Bütün animasyonlar sistemin "hareketi azalt" tercihine uyar
+- Vitest ile testler, GitHub Actions ile yayın
+
+## Çalıştırma
 
 ```bash
 npm install
 npm start          # http://localhost:4200
 npm test
-npm run build      # çıktı: dist/alibal-portfolio/browser
+npm run build
 ```
-
-## Nerede ne var?
 
 | Yol | İçerik |
 | --- | --- |
-| `src/app/content/portfolio.tr.ts` | Bağlantılar, deneyim, yetkinlikler, kod örnekleri |
-| `src/app/sections/` | Sayfa bölümleri |
-| `src/app/sections/stack-scene.renderer.ts` | Açılıştaki izometrik canvas sahnesi |
-| `src/app/sections/gateway.sim.ts` | Gateway simülasyonunun karar modeli |
-| `src/app/sections/design-lab.css` | Aynı HTML için dört görsel dil |
-| `src/app/core/` | Kod yazma efekti, görünme animasyonu, tarayıcı yardımcıları |
-| `src/styles.css` | Renkler ve ortak stiller |
+| `src/app/content/` | Türkçe ve İngilizce metinler, kod örnekleri |
+| `src/app/sections/` | Sayfa bölümleri ve canvas çizimleri |
+| `src/app/core/` | Dil, sayfa bilgileri, kod yazma efekti, tarayıcı yardımcıları |
 
-Bütün animasyonlar sistemin "hareketi azalt" tercihine uyar.
-
-## Yayın
-
-`main` dalına gönderilen her değişiklik `.github/workflows/pages.yml` ile test edilip GitHub Pages'e çıkar.
-Repo ayarlarında **Pages → Source → GitHub Actions** seçili olmalı. Repo adı `<kullanıcı>.github.io` değilse
-derlemeye `--base-href /<repo>/` ekle.
+`main` dalına gönderilen her değişiklik test edilip GitHub Pages'e çıkar.

@@ -16,7 +16,7 @@ describe('App', () => {
     const ids = [...(shell.nativeElement as HTMLElement).querySelectorAll('nav a')].map((a) => a.getAttribute('href')!.split('#')[1]).filter(Boolean);
     const home = (await RouterTestingHarness.create('/')).routeNativeElement!;
     expect(home.querySelector('h1')?.getAttribute('aria-label')).toBe('Ali Bal');
-    expect(ids.length).toBe(6);
+    expect(ids.length).toBe(5);
     ids.forEach((id) => expect(home.querySelector('#' + id)).not.toBeNull());
   });
 
@@ -55,15 +55,25 @@ describe('App', () => {
   });
 
   it('katlı bölümün içine doğrudan bağlantıyla gelinince yalnızca o bölüm açılır', async () => {
-    localStorage.setItem('folded', '["labs","design"]');
+    localStorage.setItem('folded', '["labs","about"]');
     history.replaceState(null, '', '#gateway');
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const harness = await RouterTestingHarness.create('/');
     await harness.fixture.whenStable();
     const folded = (id: string) => document.getElementById(id)!.classList.contains('folded');
-    expect([folded('fold-labs'), folded('fold-design')]).toEqual([false, true]);
+    expect([folded('fold-labs'), folded('fold-about')]).toEqual([false, true]);
     history.replaceState(null, '', location.pathname);
     localStorage.removeItem('folded');
+  });
+
+  it('tasarım sayfası iki dilde açılır, asıl adresini ve diğer dilini gösterir', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: LANG, useValue: 'en' }] });
+    const shell = TestBed.createComponent(App);
+    const page = (await RouterTestingHarness.create('/en/design')).routeNativeElement!;
+    await shell.whenStable();
+    expect(page.textContent).not.toMatch(/[çğıöşüÇĞİÖŞÜ]/);
+    expect(document.head.querySelector('link[rel=canonical]')!.getAttribute('href')).toBe('https://alibal-dev.github.io/en/design/');
+    expect((shell.nativeElement as HTMLElement).querySelector('.lang')!.getAttribute('href')).toBe('/tasarim/');
   });
 
   it('açılış oynatılamazsa içeriği gizli bırakmaz', async () => {

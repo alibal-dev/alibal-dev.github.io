@@ -24,22 +24,23 @@
 :root[data-section='experience'] { --page: #e9f3fa; --tone: #6cc3f5; --mark: #0b6a9e; }
 :root[data-section='project'] { --page: #f0ecfc; --tone: #ae9cff; --mark: #5a3fd0; }
 :root[data-section='labs'] { --page: #e6f5f0; --tone: #63d8b6; --mark: #0d7a5f; }
-:root[data-section='cases'] { --page: #fbf3e2; --tone: #ffc766; --mark: #965f00; }
 :root[data-section='design'] { --page: #fbedf1; --tone: #ff7a9c; --mark: #c9154a; }
 :root[data-section='about'] { --page: #e9eefc; --tone: #8fb0ff; --mark: #2f55c8; }
 :root[data-theme='dark'][data-section='experience'] { --page: #0a1f2e; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='project'] { --page: #171532; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='labs'] { --page: #09231f; --mark: var(--tone); }
-:root[data-theme='dark'][data-section='cases'] { --page: #241c0f; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='design'] { --page: #251422; --mark: var(--tone); }
 :root[data-theme='dark'][data-section='about'] { --page: #101c38; --mark: var(--tone); }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar) + 16px); }
+/* Üst menünün yüksekliği, dar ekranda bağlantılar ikinci satıra iner. */
+:root { --bar: 68px; }
+@media (max-width: 1000px) { :root { --bar: 112px; } }
 body { background: var(--page); transition: background-color .9s var(--ease); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; }
 h1, h2, h3, h4 { font-weight: 640; letter-spacing: -.03em; line-height: 1.12; text-wrap: balance; }
 h2 { font-size: clamp(34px, 4.6vw, 54px); }
-.next h2 { font-size: clamp(29px, 3.6vw, 42px); }
+.next h3.sub { font-size: clamp(29px, 3.6vw, 42px); }
 button, select, input { font: inherit; color: inherit; }
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -88,8 +89,8 @@ legend { padding: 0; }
 .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .js .rv.in { opacity: 1; transform: none; }
 /* Başlık soldan açılır. clip-path kullanılmaz: IntersectionObserver kırpılan öğeyi görünmez sayar. */
-.js h2.rv { transform: none; opacity: 1; padding-bottom: .15em; margin-bottom: -.15em; mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; transition: mask-position 1s cubic-bezier(.5, 0, .2, 1); }
-.js h2.rv.in { mask-position: 0 0; }
+.js :is(h2, h3.sub).rv { transform: none; opacity: 1; padding-bottom: .15em; margin-bottom: -.15em; mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; transition: mask-position 1s cubic-bezier(.5, 0, .2, 1); }
+.js :is(h2, h3.sub).rv.in { mask-position: 0 0; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 
@@ -98,7 +99,7 @@ legend { padding: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .rv { opacity: 1; transform: none; }
-  .js h2.rv { mask: none; }
+  .js :is(h2, h3.sub).rv { mask: none; }
 }
 
 /* Tema değişimi yalnızca daire animasyonunu kullanır */

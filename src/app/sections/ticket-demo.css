@@ -1,7 +1,7 @@
 :host { display: block; margin-top: clamp(64px, 8vw, 96px); }
 .grid { display: grid; grid-template-columns: 6fr 5fr; gap: 56px; align-items: start; }
 .grid > * { min-width: 0; }
-h3 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px; }
+h2 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px; }
 .hall { margin-top: 28px; display: grid; gap: 8px; max-width: 520px; }
 .scene { height: 44px; margin: 0 52px 14px 28px; display: grid; place-items: center; font-size: 14px; color: var(--mute); border-top: 5px solid var(--ui); border-radius: 50% 50% 0 0 / 14px 14px 0 0; }
 .row { display: grid; grid-template-columns: 20px repeat(8, 1fr) 52px; gap: 6px; align-items: center; font-size: 15px; color: var(--mute); }
@@ -31,7 +31,7 @@ h3 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px; }
 .ticket { --paper: #ffd98a; color: #142539; filter: drop-shadow(0 14px 18px #14253933); }
 .main, .stub { background: var(--paper); padding: 26px 24px; }
 .main { padding-top: 34px; background: radial-gradient(circle at 0 100%, transparent 9px, var(--paper) 9.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 9px, var(--paper) 9.5px) 100% 0 / 51% 100% no-repeat; }
-.ticket h4 { font: 400 clamp(46px, 5.4vw, 66px)/1.05 Anton, Impact, sans-serif; letter-spacing: 0; text-transform: uppercase; margin: 8px 0 10px; }
+.ticket h3 { font: 400 clamp(46px, 5.4vw, 66px)/1.05 Anton, Impact, sans-serif; letter-spacing: 0; text-transform: uppercase; margin: 8px 0 10px; }
 .code { height: 46px; margin-top: 20px; background: repeating-linear-gradient(90deg, #142539 0 2px, transparent 2px 5px, #142539 5px 9px, transparent 9px 11px, #142539 11px 12px, transparent 12px 17px); }
 .stub { display: flex; align-items: center; justify-content: space-between; gap: 14px; transform-origin: 0 0; background: radial-gradient(circle at 0 0, transparent 9px, var(--paper) 9.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 9px, var(--paper) 9.5px) 100% 0 / 51% 100% no-repeat; transform: translate(6px, 9px) rotate(2.6deg); }
 .stub strong { font-size: 23px; letter-spacing: -.01em; }

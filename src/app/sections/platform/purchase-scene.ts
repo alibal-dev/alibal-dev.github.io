@@ -41,7 +41,7 @@ const START: Stock = { level: 74, limit: 50, alert: false };
     </div>
     <div class="acts">
       @if (stage() === 6) {<button class="btn" type="button" (click)="replay()">{{ t('Baştan oynat') }}</button>}
-      @else {<button class="btn" type="button" (click)="next()">{{ stage() === 0 ? t('36 adet çık') : stage() === 4 ? t('Önerileni seç') : t('Sonraki adım') }}</button>}
+      @else {<button class="btn" type="button" (click)="next()">{{ stage() === 0 ? t('36 adet çıkış yap') : stage() === 4 ? t('Önerileni seç') : t('Sonraki adım') }}</button>}
     </div>
   `,
   styleUrls: ['./scene.css', './purchase-scene.css'],
