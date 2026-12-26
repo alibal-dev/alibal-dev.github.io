@@ -1,0 +1,40 @@
+:host { display: block; margin-top: clamp(64px, 8vw, 96px); }
+.grid { display: grid; grid-template-columns: 6fr 5fr; gap: 56px; align-items: start; }
+.grid > * { min-width: 0; }
+h3 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px; }
+.hall { margin-top: 28px; display: grid; gap: 8px; max-width: 520px; }
+.scene { height: 44px; margin: 0 52px 14px 28px; display: grid; place-items: center; font-size: 14px; color: var(--mute); border-top: 5px solid var(--ui); border-radius: 50% 50% 0 0 / 14px 14px 0 0; }
+.row { display: grid; grid-template-columns: 20px repeat(8, 1fr) 52px; gap: 6px; align-items: center; font-size: 15px; color: var(--mute); }
+.cost { text-align: right; font-size: 13.5px; white-space: nowrap; }
+.row button { min-width: 0; height: 44px; padding: 0; border: 2px solid var(--db); border-radius: 10px 10px 5px 5px; background: none; color: var(--ink); font-size: 14px; cursor: pointer; transition: background .15s, transform .35s cubic-bezier(.2, 2.2, .4, 1); }
+.row .aisle { margin-right: 10px; } .row .aisle + button { margin-left: -4px; }
+.row button:not(:disabled):hover { background: var(--soft); transform: translateY(-3px); }
+.row button[aria-pressed='true'] { background: var(--db); color: var(--bg); font-weight: 650; transform: scale(1.1); }
+.row button:disabled { cursor: default; }
+.row .sold { border-color: transparent; background: var(--rule); color: var(--mute); text-decoration: line-through; }
+.pay { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 26px; }
+.total { font-size: 38px; font-weight: 640; letter-spacing: -.03em; line-height: 1.2; min-width: 3.6em; display: flex; gap: .2em; }
+.hold { position: relative; min-height: 54px; padding: 0 28px; border: 0; border-radius: 6px; background: var(--ink); color: var(--bg); font-weight: 600; cursor: pointer; overflow: hidden; touch-action: none; user-select: none; -webkit-touch-callout: none; transition: transform .2s; }
+.hold span { position: relative; }
+.hold::before { content: ''; position: absolute; inset: 0; background: var(--ui); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+.holding { transform: scale(.97); }
+.holding::before { transform: scaleX(1); transition: transform .9s linear; }
+.hold:disabled { opacity: .5; cursor: default; }
+
+.printer { padding-top: 6px; }
+.slot { position: relative; z-index: 1; height: 14px; border-radius: 7px; background: var(--ink); }
+.paper { min-height: 400px; margin: -7px 18px 0; padding: 0 6px; overflow: hidden; }
+.empty { padding: 60px 0; text-align: center; }
+.ticket { --paper: #ffd98a; color: #142539; filter: drop-shadow(0 14px 18px #14253933); }
+.main, .stub { background: var(--paper); padding: 26px 24px; }
+.main { padding-top: 34px; background: radial-gradient(circle at 0 100%, transparent 9px, var(--paper) 9.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 100%, transparent 9px, var(--paper) 9.5px) 100% 0 / 51% 100% no-repeat; }
+.ticket h4 { font: 400 clamp(46px, 5.4vw, 66px)/1.05 Anton, Impact, sans-serif; letter-spacing: 0; text-transform: uppercase; margin: 8px 0 10px; }
+.code { height: 46px; margin-top: 20px; background: repeating-linear-gradient(90deg, #142539 0 2px, transparent 2px 5px, #142539 5px 9px, transparent 9px 11px, #142539 11px 12px, transparent 12px 17px); }
+.stub { display: flex; align-items: center; justify-content: space-between; gap: 14px; transform-origin: 0 0; background: radial-gradient(circle at 0 0, transparent 9px, var(--paper) 9.5px) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 9px, var(--paper) 9.5px) 100% 0 / 51% 100% no-repeat; transform: translate(6px, 9px) rotate(2.6deg); }
+.stub strong { font-size: 23px; letter-spacing: -.01em; }
+.print { animation: print 1.2s steps(14) both; }
+.print .stub { animation: tear .5s cubic-bezier(.3, 1.6, .5, 1) 1.25s backwards; }
+@keyframes print { from { transform: translateY(-101%); } }
+@keyframes tear { from { transform: none; } }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 40px; } .paper { min-height: 340px; } }
+@media (max-width: 600px) { .row { gap: 4px; grid-template-columns: 14px repeat(8, 1fr); } .cost { display: none; } .row .aisle { margin-right: 6px; } .row .aisle + button { margin-left: -2px; } .scene { margin-inline: 18px 0; } }

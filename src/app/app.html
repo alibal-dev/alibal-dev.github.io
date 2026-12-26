@@ -1,0 +1,17 @@
+<a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">İçeriğe geç</a>
+<div class="wire" aria-hidden="true"><i></i><b></b></div>
+<header class="navy">
+  <div class="wrap">
+    <a class="me" routerLink="/">Ali Bal<i></i></a>
+    <nav aria-label="Ana menü">
+      @for (link of links; track link.id) {<a routerLink="/" [fragment]="link.id" [class.opt]="!link.small" [class.on]="active() === link.id">{{ link.label }}</a>}
+      <a routerLink="/tasarim" routerLinkActive="on">Tasarım</a>
+    </nav>
+    <button #themeButton class="icon" type="button" [attr.aria-label]="dark() ? 'Açık temaya geç' : 'Koyu temaya geç'" (click)="toggleTheme(themeButton)">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" /></svg>
+    </button>
+  </div>
+</header>
+<main id="main" #main tabindex="-1"><router-outlet /></main>
+<footer><div class="wrap">Ali Bal, Ankara</div></footer>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Ali Bal | Full-stack Geliştirici, .NET ve Angular</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ali Bal, C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiren full-stack yazılım geliştirici.">
+  <!-- Test süreci: site hazır olunca bu satırı kaldır. -->
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ali Bal | Full-stack Geliştirici">
+  <meta property="og:description" content="Angular, .NET ve SQL Server ile full-stack geliştirme.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>
+    // Tema ilk boyamadan önce uygulanır; "js" sınıfı yoksa içerik animasyonsuz görünür.
+    (function () {
+      var d = document.documentElement, t;
+      d.classList.add('js');
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

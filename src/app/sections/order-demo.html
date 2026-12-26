@@ -1,0 +1,75 @@
+<div class="head">
+  <h2 appReveal>Sipariş yönetimi</h2>
+  <span class="plan">Planlanan proje</span>
+</div>
+<p class="lead" appReveal>Angular, .NET ve SQL Server’ı bir arada gösterecek açık kaynak bir proje planlıyorum. Bu ekran ilk taslağı, şimdilik örnek verilerle çalışıyor.</p>
+<app-info-note label="Bu projede ne planlanıyor?">
+  <p>Siparişlerin listelendiği, filtrelendiği ve durumunun canlı takip edildiği bir uygulama planlıyorum. Arayüzü Angular, API’si .NET, veritabanı SQL Server olacak. Sipariş durumu SignalR ile güncellenecek, testleri ve kurulum adımları da projede yer alacak.</p>
+  <p><strong>Not:</strong> Buradaki ekran geçici bir taslak. Proje tamamlanınca kaldırılacak, yerine çalışan uygulama ve kaynak kodu gelecek.</p>
+</app-info-note>
+
+<div class="app" appReveal>
+  <div class="url">
+    <b>GET</b>
+    @for (address of [url()]; track address) {<code>{{ address }}</code>}
+    <span>{{ result().total }} kayıt</span>
+  </div>
+  <div class="bar">
+    <label class="field">Müşteri ara<input type="search" autocomplete="off" (input)="filter($event, 'search')" /></label>
+    <label class="field">Durum
+      <select (change)="filter($event, 'status')">
+        <option value="">Tümü</option>
+        @for (s of statuses; track s) {<option [value]="s">{{ labels[s] }}</option>}
+      </select>
+    </label>
+    <button class="btn" type="button" (click)="push()">Canlı güncelleme gönder</button>
+  </div>
+  <div class="split">
+    <div class="list">
+      <table>
+        <thead><tr><th>Sipariş</th><th>Müşteri</th><th class="hide">Tarih</th><th class="n hide">Tutar</th><th>Durum</th></tr></thead>
+        <tbody>
+          @for (o of result().rows; track o.id) {
+            <tr animate.enter="row-in" [style.--i]="$index" [class.sel]="o.id === selected().id" [class.live]="o.id === liveId()" (click)="open(o)">
+              <td><button type="button" [attr.aria-pressed]="o.id === selected().id">{{ o.id }}</button></td>
+              <td>{{ o.customer }}</td>
+              <td class="hide">{{ o.date }}</td>
+              <td class="n hide">{{ price(o.total) }}</td>
+              <td><span class="status" [attr.data-s]="o.status">{{ labels[o.status] }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Bu filtreyle eşleşen sipariş yok.</td></tr>
+          }
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>Sayfa {{ result().page }} / {{ result().pages }}</span>
+        <button class="btn" type="button" [disabled]="result().page < 2" (click)="go(-1)">Önceki</button>
+        <button class="btn" type="button" [disabled]="result().page >= result().pages" (click)="go(1)">Sonraki</button>
+      </div>
+    </div>
+    <aside aria-label="Sipariş ayrıntısı">
+      <h3>Sipariş {{ selected().id }}</h3>
+      <dl>
+        <dt>Müşteri</dt><dd>{{ selected().customer }}</dd>
+        <dt>Ürün</dt><dd>{{ selected().quantity }} × {{ selected().product }}</dd>
+        <dt>Tarih</dt><dd>{{ selected().date }}</dd>
+        <dt>Tutar</dt><dd>{{ price(selected().total) }}</dd>
+      </dl>
+      <ol>
+        @if (selected().status === 'cancelled') {
+          <li class="on">Sipariş alındı</li><li class="on">İptal edildi</li>
+        } @else {
+          @for (s of steps; track s) {<li [class.on]="reached(s)">{{ labels[s] }}</li>}
+        }
+      </ol>
+    </aside>
+  </div>
+  <p class="log" role="status">{{ message() }}</p>
+</div>
+
+<div class="tri" appReveal>
+  <div style="--c: var(--ui)"><h3>Angular</h3><p>Liste, filtre, sayfalama ve sipariş ayrıntısı. Ekran durumu Signals ile tutulacak.</p></div>
+  <div style="--c: var(--api)"><h3>.NET</h3><p>Minimal API ve MediatR. Sipariş durumu değiştiğinde ekranlar SignalR ile güncellenecek.</p></div>
+  <div style="--c: var(--db)"><h3>SQL Server</h3><p>EF Core ile şema ve örnek veri. Docker Compose ile tek komutta kurulacak.</p></div>
+</div>
