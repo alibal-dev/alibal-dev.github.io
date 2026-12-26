@@ -8,7 +8,7 @@ import { CodeLayers } from './code-layers';
 import { GatewayDemo } from './gateway-demo';
 import { Hero } from './hero';
 import { OrderDemo } from './order-demo';
-import { Platform } from './platform';
+import { Platform } from './platform/platform';
 import { About, Contact, Experience } from './profile';
 
 @Component({

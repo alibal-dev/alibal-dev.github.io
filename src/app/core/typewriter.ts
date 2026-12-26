@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { reducedMotion } from './browser';
 
-const CHARS_PER_SECOND = 110;
 const LINE_PAUSE = 0.09;
 
 /** Kodu karakter karakter açar. `typed` sonsuzken metnin tamamı görünür. */
 export class Typewriter {
   readonly typed = signal(Infinity);
   private frame = 0;
+
+  constructor(private readonly charsPerSecond = 110) {}
 
   start(code: string): void {
     this.stop();
@@ -22,7 +23,7 @@ export class Typewriter {
       while (position < code.length) {
         // Girintiler tek seferde gelir, satır sonlarında kısa bir nefes payı bırakılır.
         const indent = /^\n? +/.exec(code.slice(position))?.[0].length ?? 0;
-        const cost = code[position] === '\n' ? LINE_PAUSE : 1 / CHARS_PER_SECOND;
+        const cost = code[position] === '\n' ? LINE_PAUSE : 1 / this.charsPerSecond;
         if (budget < cost) break;
         budget -= cost;
         position += Math.max(1, indent);
