@@ -1,28 +1,41 @@
 import { ViewportScroller } from '@angular/common';
-import { afterNextRender, Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { homes, I18n, Text } from './core/i18n';
 import { ActiveSection } from './core/active-section';
 import { reducedMotion } from './core/browser';
+import { setPageHead } from './core/page-head';
 import { CvMenu } from './sections/cv-menu';
+import { Rail } from './sections/rail';
 
 @Component({
   selector: 'app-root',
-  imports: [CvMenu, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CvMenu, Rail, RouterOutlet, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly active = inject(ActiveSection).id;
   protected readonly dark = signal(false);
-  protected readonly links = [
+  protected readonly links: { id: string; label: Text; small: boolean }[] = [
     { id: 'experience', label: 'Deneyim', small: true },
     { id: 'project', label: 'Proje', small: true },
-    { id: 'gateway', label: 'Gateway', small: false },
+    { id: 'labs', label: 'Denemeler', small: false },
+    { id: 'design', label: 'Tasarım', small: false },
     { id: 'about', label: 'Hakkımda', small: false },
     { id: 'contact', label: 'İletişim', small: false },
   ];
 
+  /** Okunan bölümün diğer dildeki adresi. */
+  protected readonly other = computed(() => {
+    const home = homes[this.i18n.lang === 'tr' ? 'en' : 'tr'];
+    return this.active() ? `${home}#${this.active()}` : home;
+  });
+
   constructor() {
+    setPageHead();
     inject(ViewportScroller).setOffset([0, 68]);
     afterNextRender(() => this.dark.set(document.documentElement.dataset['theme'] === 'dark'));
   }

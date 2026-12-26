@@ -1,5 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
-import { platform } from '../../content/portfolio.tr';
+import { Component, computed, inject, signal } from '@angular/core';
+import { I18n } from '../../core/i18n';
 import { Reveal } from '../../core/reveal';
 import { AccessScene } from './access-scene';
 import { CodePanel } from './code-panel';
@@ -18,7 +18,7 @@ import { ruleSource } from './rules.source';
     <p class="tech" appReveal>{{ project.tech }}</p>
     <div class="modules" appReveal>
       <fieldset>
-        <legend class="sr">Modül</legend>
+        <legend class="sr">{{ t('Modül') }}</legend>
         @for (m of project.modules; track m.id) {
           <label [class.on]="$index === index()"><input type="radio" name="platform-module" [checked]="$index === index()" (change)="open($index)" />{{ m.name }}</label>
         }
@@ -40,7 +40,7 @@ import { ruleSource } from './rules.source';
         </div>
         <app-code-panel [code]="code()" [marks]="marks()" />
       </div>
-      <p class="mute sm">Projenin iş mantığını anlatmak için bu sitede yeniden yazdığım küçük örnekler. Sağdaki kod soldaki örneği çalıştırıyor, veriler kurgu.</p>
+      <p class="mute sm">{{ t('Projenin iş mantığını anlatmak için bu sitede yeniden yazdığım küçük örnekler. Gösterilen kod örneği gerçekten çalıştırıyor, veriler kurgu.') }}</p>
     </div>
     <dl>
       @for (part of project.parts; track part.name) {<div appReveal [style.--c]="part.color"><dt>{{ part.name }}</dt><dd>{{ part.text }}</dd></div>}
@@ -72,9 +72,11 @@ import { ruleSource } from './rules.source';
   `,
 })
 export class Platform {
-  protected readonly project = platform;
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
+  protected readonly project = this.i18n.content.platform;
   protected readonly index = signal(0);
-  protected readonly module = computed(() => platform.modules[this.index()]);
+  protected readonly module = computed(() => this.project.modules[this.index()]);
   protected readonly code = computed(() => ruleSource[this.module().id]);
   protected readonly marks = signal<string[]>([]);
 

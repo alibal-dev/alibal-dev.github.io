@@ -1,4 +1,4 @@
-type Point = { x: number; y: number };
+export type Point = { x: number; y: number };
 interface Particle { target: Point; c1: Point; c2: Point; delay: number; time: number }
 
 export interface IntroStage {
@@ -11,17 +11,17 @@ export interface IntroStage {
   screen: Point;
 }
 
-const REQUEST = 'GET /ali-bal';
+const REQUEST = 'GET /alibal-dev';
 const COLORS = ['#FF7A9C', '#AE9CFF', '#6CC3F5'];
 const INK = '#F3F6F9';
 
 /** Açılışın zaman çizelgesi (saniye). Sahne de aynı saati kullanır. */
 export const INTRO = { type: 0.25, squeeze: 1.75, fall: 2.15, hits: [2.65, 3.2, 3.75], burst: 4.25, reveal: 5.2, landed: 6.1, end: 7.3 };
 
-const clamp = (t: number) => Math.min(1, Math.max(0, t));
-const span = (t: number, from: number, to: number) => clamp((t - from) / (to - from));
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+export const clamp = (t: number) => Math.min(1, Math.max(0, t));
+export const span = (t: number, from: number, to: number) => clamp((t - from) / (to - from));
+export const smooth = (t: number) => t * t * (3 - 2 * t);
+export const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
 /** Sayfayı bir isteğin yanıtı olarak kuran tek seferlik açılış. */
 export class IntroRenderer {

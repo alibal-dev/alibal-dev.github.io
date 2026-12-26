@@ -1,8 +1,10 @@
+import type { Text } from '../core/i18n';
+
 export type FeatureId = 'auth' | 'limit' | 'balance' | 'health' | 'stream';
 export type ServiceId = 'orders' | 'users' | 'ai';
-export interface Server { id: string; service: ServiceId; name: string }
+export interface Server { id: string; service: ServiceId; name: Text }
 export interface GatewayRequest { client: number; service: ServiceId; validToken: boolean; time: number }
-export interface Outcome { status: 200 | 401 | 429 | 502 | 503; server: Server | null; note: string }
+export interface Outcome { status: 200 | 401 | 429 | 502 | 503; server: Server | null; note: Text }
 export interface GatewayState { features: Record<FeatureId, boolean>; down: ReadonlySet<string> }
 
 export const servers: Server[] = [
@@ -29,8 +31,8 @@ export class GatewaySim {
     if (!pool.length) return { status: 503, server: null, note: 'sağlıklı sunucu yok' };
 
     const server = features.balance ? pool[this.turn++ % pool.length] : pool[0];
-    if (down.has(server.id)) return { status: 502, server, note: `${server.name} yanıt vermedi` };
-    return { status: 200, server, note: request.validToken ? server.name : `${server.name}, denetimsiz geçti` };
+    if (down.has(server.id)) return { status: 502, server, note: '{server} yanıt vermedi' };
+    return { status: 200, server, note: request.validToken ? '{server}' : '{server}, denetimsiz geçti' };
   }
 
   private overLimit({ client, time }: GatewayRequest): boolean {

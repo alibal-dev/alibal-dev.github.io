@@ -1,9 +1,10 @@
-import { Component, computed, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
+import { I18n, Text } from '../../core/i18n';
 import { Action, can, Grants, menuFor, toggle } from './rules';
 
-const MODULES = ['Stok', 'Talep', 'Satın alma', 'Cihaz takip', 'Nükleer tıp', 'Personel'];
+const MODULES: Text[] = ['Stok', 'Talep', 'Satın alma', 'Cihaz takip', 'Nükleer tıp', 'Personel'];
 const ALL: Action[] = ['view', 'edit'];
-const ROLES: { name: string; grants: Grants }[] = [
+const ROLES: { name: Text; grants: Grants }[] = [
   { name: 'Depo', grants: { Stok: ALL, Talep: ALL, 'Satın alma': ['view'] } },
   { name: 'Satın alma', grants: { Stok: ['view'], Talep: ['view'], 'Satın alma': ALL } },
   { name: 'Yönetici', grants: Object.fromEntries(MODULES.map((m) => [m, ALL])) },
@@ -12,24 +13,24 @@ const ROLES: { name: string; grants: Grants }[] = [
 @Component({
   selector: 'app-access-scene',
   template: `
-    <fieldset class="seg" style="--count: 3" [style.--n]="index()"><legend class="sr">Rol</legend><i aria-hidden="true"></i>
-      @for (role of roles(); track role.name) {<label><input type="radio" name="role" [checked]="$index === index()" (change)="pick($index)" />{{ role.name }}</label>}
+    <fieldset class="seg" style="--count: 3" [style.--n]="index()"><legend class="sr">{{ t('Rol') }}</legend><i aria-hidden="true"></i>
+      @for (role of roles(); track role.name) {<label><input type="radio" name="role" [checked]="$index === index()" (change)="pick($index)" />{{ t(role.name) }}</label>}
     </fieldset>
     <div class="split">
       <table>
-        <thead><tr><th scope="col">Modül</th><th scope="col">Görür</th><th scope="col">Düzenler</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('Modül') }}</th><th scope="col">{{ t('Görür') }}</th><th scope="col">{{ t('Düzenler') }}</th></tr></thead>
         <tbody>
           @for (m of modules; track m) {
-            <tr><th scope="row">{{ m }}</th>
-              @for (a of actions; track a) {<td><input type="checkbox" [checked]="has(m, a)" (change)="flip(m, a)" [attr.aria-label]="m + (a === 'view' ? ' modülünü görür' : ' modülünü düzenler')" /></td>}</tr>
+            <tr><th scope="row">{{ t(m) }}</th>
+              @for (a of actions; track a) {<td><input type="checkbox" [checked]="has(m, a)" (change)="flip(m, a)" [attr.aria-label]="t(a === 'view' ? '{name} modülünü görür' : '{name} modülünü düzenler', { name: t(m) })" /></td>}</tr>
           }
         </tbody>
       </table>
-      <div class="menu"><strong>Kullanıcının menüsü</strong>
-        <ul>@for (m of menu(); track m) {<li animate.enter="slide" animate.leave="leave">{{ m }}@if (!has(m, 'edit')) {<span>salt okunur</span>}</li>} @empty {<li class="none">Yetki yok</li>}</ul>
+      <div class="menu"><strong>{{ t('Kullanıcının menüsü') }}</strong>
+        <ul>@for (m of menu(); track m) {<li animate.enter="slide" animate.leave="leave">{{ t(m) }}@if (!has(m, 'edit')) {<span>{{ t('salt okunur') }}</span>}</li>} @empty {<li class="none">{{ t('Yetki yok') }}</li>}</ul>
       </div>
     </div>
-    <p class="hint">Kutuları değiştir, menü anında yeniden kurulur.</p>
+    <p class="hint">{{ t('Kutuları değiştir, menü anında yeniden kurulur.') }}</p>
   `,
   styleUrl: './scene.css',
   styles: `
@@ -54,13 +55,14 @@ const ROLES: { name: string; grants: Grants }[] = [
   `,
 })
 export class AccessScene {
+  protected readonly t = inject(I18n).t;
   readonly marks = output<string[]>();
   protected readonly modules = MODULES;
   protected readonly actions = ALL;
   protected readonly roles = signal(ROLES);
   protected readonly index = signal(0);
   private readonly grants = computed(() => this.roles()[this.index()].grants);
-  protected readonly menu = computed(() => menuFor(this.grants(), MODULES));
+  protected readonly menu = computed(() => menuFor(this.grants(), MODULES) as Text[]);
 
   protected has(module: string, action: Action): boolean {
     return can(this.grants(), module, action);

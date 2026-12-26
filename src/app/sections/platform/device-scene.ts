@@ -1,23 +1,24 @@
-import { Component, computed, output, signal } from '@angular/core';
-import { calibrate, calibrationState, daysLeft, Device } from './rules';
+import { Component, computed, inject, output, signal } from '@angular/core';
+import { I18n, Text } from '../../core/i18n';
+import { calibrate, calibrationState, CalibrationState, daysLeft, Device } from './rules';
 
-const LABELS = { valid: 'Geçerli', soon: 'Yaklaşıyor', overdue: 'Gecikti' };
+const LABELS: Record<CalibrationState, Text> = { valid: 'Geçerli', soon: 'Yaklaşıyor', overdue: 'Gecikti' };
 
 @Component({
   selector: 'app-device-scene',
   template: `
-    <label class="range"><span>Tarihi ileri al<b>{{ today() ? today() + ' gün sonra' : 'Bugün' }}</b></span>
+    <label class="range"><span>{{ t('Tarihi ileri al') }}<b>{{ today() ? t('{n} gün sonra', { n: today() }) : t('Bugün') }}</b></span>
       <input type="range" min="0" max="240" step="5" [value]="today()" (input)="move($event)" /></label>
     <ul>
       @for (d of rows(); track d.device.name) {
         <li [class]="d.state">
-          <div class="name"><strong>{{ d.device.name }}</strong><span>{{ d.left < 0 ? -d.left + ' gün gecikti' : d.left + ' gün kaldı' }}</span></div>
+          <div class="name"><strong>{{ d.name }}</strong><span>{{ d.left < 0 ? t('{n} gün gecikti', { n: -d.left }) : t('{n} gün kaldı', { n: d.left }) }}</span></div>
           <div class="bar" aria-hidden="true"><i [style.--v]="d.share"></i></div>
-          <div class="end"><em>{{ labels[d.state] }}</em>@if (d.state !== 'valid') {<button class="btn" type="button" animate.enter="in" (click)="fix($index)" [attr.aria-label]="d.device.name + ' cihazını kalibre et'">Kalibre et</button>}</div>
+          <div class="end"><em>{{ t(labels[d.state]) }}</em>@if (d.state !== 'valid') {<button class="btn" type="button" animate.enter="in" (click)="fix($index)" [attr.aria-label]="t('{name} cihazını kalibre et', { name: d.name })">{{ t('Kalibre et') }}</button>}</div>
         </li>
       }
     </ul>
-    <p class="hint">Kalibrasyonu yaklaşan cihaz otuz gün kala işaretlenir.</p>
+    <p class="hint">{{ t('Kalibrasyonu yaklaşan cihaz otuz gün kala işaretlenir.') }}</p>
   `,
   styleUrl: './scene.css',
   styles: `
@@ -39,6 +40,7 @@ const LABELS = { valid: 'Geçerli', soon: 'Yaklaşıyor', overdue: 'Gecikti' };
   `,
 })
 export class DeviceScene {
+  protected readonly t = inject(I18n).t;
   readonly marks = output<string[]>();
   protected readonly labels = LABELS;
   protected readonly today = signal(0);
@@ -51,7 +53,7 @@ export class DeviceScene {
   protected readonly rows = computed(() =>
     this.devices().map((device) => {
       const left = daysLeft(device, this.today());
-      return { device, left, state: calibrationState(left), share: Math.max(0, Math.min(1, left / device.period)) };
+      return { device, name: this.t(device.name as Text), left, state: calibrationState(left), share: Math.max(0, Math.min(1, left / device.period)) };
     }),
   );
 

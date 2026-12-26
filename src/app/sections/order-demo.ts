@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { I18n } from '../core/i18n';
 import { Reveal } from '../core/reveal';
 import { InfoNote } from './info-note';
 import { advance, Order, OrderStatus, queryOrders, requestUrl, sampleOrders, statusLabels } from './orders';
@@ -10,6 +11,8 @@ import { advance, Order, OrderStatus, queryOrders, requestUrl, sampleOrders, sta
   styleUrl: './order-demo.css',
 })
 export class OrderDemo {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly labels = statusLabels;
   protected readonly statuses = Object.keys(statusLabels) as OrderStatus[];
   protected readonly steps: OrderStatus[] = ['preparing', 'shipped', 'delivered'];
@@ -19,7 +22,7 @@ export class OrderDemo {
   private readonly page = signal(1);
   private readonly selectedId = signal(sampleOrders[0].id);
   protected readonly liveId = signal(0);
-  protected readonly message = signal('SignalR: güncelleme bekleniyor');
+  protected readonly message = signal(this.t('SignalR: güncelleme bekleniyor'));
 
   protected readonly result = computed(() =>
     queryOrders(this.orders(), { search: this.search(), status: this.status(), page: this.page() }),
@@ -48,16 +51,16 @@ export class OrderDemo {
   protected push(): void {
     const waiting = (o: Order) => o.status === 'preparing' || o.status === 'shipped';
     const order = this.result().rows.find(waiting) ?? this.orders().find(waiting);
-    if (!order) return this.message.set('SignalR: bekleyen sipariş kalmadı');
+    if (!order) return this.message.set(this.t('SignalR: bekleyen sipariş kalmadı'));
     const updated = advance(order);
     this.orders.update((all) => all.map((o) => (o.id === order.id ? updated : o)));
     this.selectedId.set(order.id);
     this.liveId.set(order.id);
-    this.message.set(`SignalR: ${order.id} numaralı sipariş güncellendi, yeni durum: ${statusLabels[updated.status]}`);
+    this.message.set(this.t('SignalR: {id} numaralı sipariş güncellendi, yeni durum: {status}', { id: order.id, status: this.t(statusLabels[updated.status]) }));
   }
 
   protected price(value: number): string {
-    return `${value.toLocaleString('tr-TR')} TL`;
+    return `${this.i18n.number(value)} TL`;
   }
 
   protected reached(step: OrderStatus): boolean {

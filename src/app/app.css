@@ -4,33 +4,24 @@
 main:focus { outline: none; }
 header { position: sticky; top: 0; z-index: 40; }
 header .wrap { display: flex; align-items: center; gap: 30px; min-height: 68px; }
-:is(header .wrap, .wire) { transition: opacity .5s; }
-:host-context(.intro) :is(header .wrap, .wire) { opacity: 0; }
+header .wrap { transition: opacity .5s; }
+:host-context(.intro) header .wrap { opacity: 0; }
 header a { text-decoration: none; }
 .me { margin-right: auto; padding: 10px 0; font-weight: 700; white-space: nowrap; }
 .me i { display: block; height: 3px; margin-top: 3px; background: linear-gradient(90deg, #ff7a9c 33.3%, #ae9cff 33.3% 66.6%, #6cc3f5 66.6%); }
 nav { display: flex; gap: 28px; }
-nav a { padding: 10px 0 6px; background: linear-gradient(#ffc766, #ffc766) 0 100% / 0 2px no-repeat; transition: background-size .3s var(--ease); }
+nav a { padding: 10px 0 6px; background: linear-gradient(var(--tone), var(--tone)) 0 100% / 0 2px no-repeat; transition: background-size .3s var(--ease); }
 nav a:hover, nav a.on { background-size: 100% 2px; }
 .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 .icon:hover { background: #ffffff1c; }
+.icon.lang { width: 36px; margin-right: 0; font-size: 15px; font-weight: 640; }
+.lang + .icon { margin-left: -24px; }
 .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; transition: rotate .5s var(--ease); }
 .icon:hover svg { rotate: 30deg; }
 :host-context([data-theme='dark']) .moon, :host-context([data-theme='light']) .sun { display: none; }
-footer { padding: 26px 0; color: var(--mute); font-size: 15px; }
 
-/* Sayfa boyunca inen istek */
-.wire { display: none; }
-@supports (animation-timeline: scroll()) {
-  @media (min-width: 1300px) and (prefers-reduced-motion: no-preference) {
-    .wire { display: block; position: fixed; z-index: 30; left: 34px; top: 100px; bottom: 32px; width: 3px; background: var(--rule); }
-    .wire i { position: absolute; inset: 0; background: linear-gradient(var(--ui), var(--api) 50%, var(--db)); transform-origin: top; animation: fill linear both; animation-timeline: scroll(root); }
-    .wire b { position: absolute; left: -6px; top: 0; width: 15px; height: 15px; border-radius: 4px; background: var(--ink); animation: travel linear both; animation-timeline: scroll(root); }
-  }
-}
-@keyframes fill { from { transform: scaleY(0); } }
-@keyframes travel { from { top: 0; rotate: 0deg; } to { top: calc(100% - 15px); rotate: 1080deg; } }
-@media (max-width: 760px) { header .wrap { gap: 14px; font-size: 15.5px; } nav { gap: 13px; } .opt { display: none; } }
-@media (min-width: 761px) and (max-width: 900px) { header .wrap { gap: 16px; font-size: 15px; } nav { gap: 15px; } }
-@media (max-width: 399px) { header .wrap { gap: 9px; font-size: 14px; } nav { gap: 9px; } .icon { width: 40px; margin-right: -9px; } }
+@media (max-width: 1160px) { .lang + .icon { margin-left: -10px; } }
+@media (max-width: 1000px) { header .wrap { gap: 14px; font-size: 15.5px; } nav { gap: 13px; } .opt { display: none; } }
+@media (min-width: 1001px) and (max-width: 1160px) { header .wrap { gap: 16px; font-size: 15px; } nav { gap: 15px; } }
+@media (max-width: 399px) { header .wrap { gap: 9px; font-size: 14px; } nav { gap: 9px; } .icon { width: 40px; margin-right: -9px; } .icon.lang { width: 30px; font-size: 14px; } .lang + .icon { margin-left: -5px; } }
 @media (max-width: 359px) { header .wrap { gap: 6px; font-size: 12px; } nav { gap: 6px; } }

@@ -1,4 +1,5 @@
 import { afterRenderEffect, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { I18n } from '../core/i18n';
 import { site } from '../content/portfolio.tr';
 
 /** CV butonu: tıklanınca hangi dilin indirileceğini sorar. */
@@ -8,11 +9,11 @@ import { site } from '../content/portfolio.tr';
   template: `
     <button #trigger class="btn" type="button" [attr.aria-expanded]="open()" (click)="toggle()">
       <svg viewBox="0 0 24 24" aria-hidden="true" [class.drop]="done()"><path class="arrow" d="M12 4v10M7.5 10 12 14.5 16.5 10" /><path d="M5 19.5h14" /></svg>
-      CV<span class="long">&nbsp;indir</span>
+      @if (i18n.lang === 'en') {<span class="long">Download&nbsp;</span>CV} @else {CV<span class="long">&nbsp;indir</span>}
     </button>
     @if (open()) {
       <div #panel class="panel" animate.enter="unfold" animate.leave="fold">
-        <p>Hangi dilde olsun?</p>
+        <p>{{ t('Hangi dilde olsun?') }}</p>
         <div class="sheets">
           @for (cv of files; track cv.lang) {
             <a [href]="cv.file" download [attr.lang]="cv.lang" [style.--i]="$index" [class.sent]="done() === cv.lang" (click)="sent(cv.lang)">
@@ -22,7 +23,7 @@ import { site } from '../content/portfolio.tr';
         </div>
       </div>
     }
-    <span class="sr" role="status">{{ done() ? 'CV indiriliyor' : '' }}</span>
+    <span class="sr" role="status">{{ done() ? t('CV indiriliyor') : '' }}</span>
   `,
   styles: `
     :host { position: relative; display: inline-block; }
@@ -33,6 +34,7 @@ import { site } from '../content/portfolio.tr';
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .panel { position: absolute; z-index: 50; top: calc(100% + 12px); right: 0; width: 272px; padding: 18px; scroll-margin: 90px 0 20px; border-radius: 12px; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 26px 60px -18px #000a; transform-origin: calc(100% - 44px) 0; }
     :host(.start) .panel { right: auto; left: 0; transform-origin: 60px 0; }
+    @media (max-width: 600px), (min-width: 901px) and (max-width: 1160px) { :host(.start) .btn { width: 100%; min-height: 46px; } }
     /* Üst menüde yer dar: mobilde kısa düğme */
     @media (max-width: 760px) { :host(:not(.start)) { .long { display: none; } .btn { min-height: 40px; padding: 0 10px; font-size: 14.5px; } svg { width: 16px; height: 16px; margin-right: 4px; } .panel { right: -40px; transform-origin: calc(100% - 70px) 0; } } }
     p { font-weight: 620; font-size: 17px; }
@@ -62,6 +64,8 @@ import { site } from '../content/portfolio.tr';
   `,
 })
 export class CvMenu {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly open = signal(false);
   protected readonly done = signal('');
   protected readonly files = [

@@ -1,4 +1,5 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { I18n, Text } from '../core/i18n';
 import { reducedMotion } from '../core/browser';
 import { Reveal } from '../core/reveal';
 import { FeatureId, GatewaySim, Outcome, paths, servers, ServiceId } from './gateway.sim';
@@ -7,14 +8,14 @@ interface Point { x: number; y: number }
 interface Packet { client: number; service: ServiceId; validToken: boolean; leg: 'in' | 'forward' | 'back'; t: number; outcome?: Outcome; streamed?: boolean }
 interface LogLine { id: number; path: string; status: number; note: string }
 
-const FEATURES: { id: FeatureId; name: string; text: string }[] = [
+const FEATURES: { id: FeatureId; name: Text; text: Text }[] = [
   { id: 'auth', name: 'JWT doğrulama', text: 'Oturumu geçersiz istekler servislere ulaşmaz.' },
   { id: 'limit', name: 'İstek sınırlandırma', text: 'Bir istemci bütün kapasiteyi tüketemez.' },
   { id: 'balance', name: 'Yük dengeleme', text: 'Sipariş istekleri iki sunucuya paylaştırılır.' },
   { id: 'health', name: 'Sağlık kontrolü', text: 'Duran sunucu fark edilir, istekler diğerine gider.' },
   { id: 'stream', name: 'Akışlı yanıt', text: 'Yapay zekâ yanıtı hazır oldukça parça parça gelir.' },
 ];
-const CLIENTS = [
+const CLIENTS: { name: Text; every: number }[] = [
   { name: 'Web', every: 1.1 },
   { name: 'Mobil', every: 1.5 },
   { name: 'Yoğun istemci', every: 0.68 },
@@ -25,15 +26,15 @@ const SERVICES: ServiceId[] = ['orders', 'orders', 'ai', 'users'];
   selector: 'app-gateway-demo',
   imports: [Reveal],
   template: `
-    <h2 appReveal>API gateway</h2>
-    <p class="lead" appReveal>Gateway, istemcilerle servisler arasındaki ortak giriş noktasıdır. Özellikleri açıp kapat, bir sunucuyu durdur, trafiğin nasıl değiştiğini izle.</p>
+    <h2 appReveal>{{ t('API gateway') }}</h2>
+    <p class="lead" appReveal>{{ t('Gateway, istemcilerle servisler arasındaki ortak giriş noktasıdır. Özellikleri açıp kapat, bir sunucuyu durdur, trafiğin nasıl değiştiğini izle.') }}</p>
     <div class="board" appReveal>
       <fieldset>
-        <legend class="sr">Gateway özellikleri</legend>
+        <legend class="sr">{{ t('Gateway özellikleri') }}</legend>
         @for (f of features; track f.id) {
           <label class="feature">
             <input type="checkbox" role="switch" [checked]="on()[f.id]" (change)="toggle(f.id)" />
-            <span><strong>{{ f.name }}</strong>{{ f.text }}</span>
+            <span><strong>{{ t(f.name) }}</strong>{{ t(f.text) }}</span>
           </label>
         }
       </fieldset>
@@ -41,32 +42,33 @@ const SERVICES: ServiceId[] = ['orders', 'orders', 'ai', 'users'];
         <div class="net" #net>
           <canvas #canvas aria-hidden="true"></canvas>
           <div class="col">
-            @for (c of clients; track c.name) {<div class="node client">{{ c.name }}</div>}
+            @for (c of clients; track c.name) {<div class="node client">{{ t(c.name) }}</div>}
           </div>
-          <div class="col mid"><div class="node gate"><strong>Gateway</strong><span>adrese göre yönlendirir</span></div></div>
+          <div class="col mid"><div class="node gate"><strong>{{ t('Gateway') }}</strong><span>{{ t('adrese göre yönlendirir') }}</span></div></div>
           <div class="col">
             @for (s of servers; track s.id) {
-              <button type="button" class="node server" [class.down]="down().has(s.id)" [attr.aria-pressed]="down().has(s.id)" [attr.aria-label]="s.name + ' sunucusunu durdur'" (click)="power(s.id)">
-                <strong>{{ s.name }}</strong><span>{{ down().has(s.id) ? 'Durdu, başlat' : 'Çalışıyor, durdur' }}</span>
+              <button type="button" class="node server" [class.down]="down().has(s.id)" [attr.aria-pressed]="down().has(s.id)" [attr.aria-label]="t('{name} sunucusunu durdur', { name: t(s.name) })" (click)="power(s.id)">
+                <strong>{{ t(s.name) }}</strong><span>{{ down().has(s.id) ? t('Durdu, başlat') : t('Çalışıyor, durdur') }}</span>
               </button>
             }
           </div>
         </div>
         <div class="log">
-          <div class="row"><strong>Son istekler</strong><button class="btn" type="button" (click)="play()">{{ running() ? 'Duraklat' : 'Oynat' }}</button></div>
+          <div class="row"><strong>{{ t('Son istekler') }}</strong><button class="btn" type="button" (click)="play()">{{ running() ? t('Duraklat') : t('Oynat') }}</button></div>
           <ol>
             @for (line of log(); track line.id) {
               <li animate.enter="line-in"><code>{{ line.path }}</code><b [class.bad]="line.status !== 200">{{ line.status }}</b><span>{{ line.note }}</span></li>
-            } @empty {<li><span class="none">Henüz istek yok.</span></li>}
+            } @empty {<li><span class="none">{{ t('Henüz istek yok.') }}</span></li>}
           </ol>
         </div>
       </div>
     </div>
-    <p class="mute sm note">Genel bir simülasyon. Çalıştığım şirketteki yapıyı göstermez.</p>
+    <p class="mute sm note">{{ t('Genel bir simülasyon. Çalıştığım şirketteki yapıyı göstermez.') }}</p>
   `,
   styleUrl: './gateway-demo.css',
 })
 export class GatewayDemo {
+  protected readonly t = inject(I18n).t;
   protected readonly features = FEATURES;
   protected readonly clients = CLIENTS;
   protected readonly servers = servers;
@@ -172,7 +174,8 @@ export class GatewayDemo {
   }
 
   private note(p: Packet): void {
-    const line = { id: ++this.lines, path: paths[p.service], status: p.outcome!.status, note: p.outcome!.note };
+    const { status, server, note } = p.outcome!;
+    const line = { id: ++this.lines, path: paths[p.service], status, note: this.t(note, { server: server ? this.t(server.name) : '' }) };
     this.log.update((all) => [line, ...all].slice(0, 5));
   }
 

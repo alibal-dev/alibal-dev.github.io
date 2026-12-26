@@ -1,4 +1,4 @@
-:host { display: grid; align-content: start; gap: 24px; }
+:host { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; }
 p { line-height: 1.5; }
 strong { font-weight: 620; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }

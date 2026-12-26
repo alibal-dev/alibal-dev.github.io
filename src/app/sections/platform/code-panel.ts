@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
+import { I18n } from '../../core/i18n';
 import { onceVisible, reducedMotion } from '../../core/browser';
 import { highlight, typeTokens } from '../../core/highlight';
 import { Typewriter } from '../../core/typewriter';
@@ -6,7 +7,7 @@ import { Typewriter } from '../../core/typewriter';
 /** Kodu canlı yazar, `marks` içindeki metinleri barındıran satırları yakar. */
 @Component({
   selector: 'app-code-panel',
-  template: `<pre tabindex="0" aria-label="Örneği çalıştıran kod"><span aria-hidden="true">@for (on of lit(); track $index) {<i class="hit" [class.on]="on && done()" [style.--l]="$index"></i>}</span><code class="sr">{{ code() }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>`,
+  template: `<pre tabindex="0" [attr.aria-label]="t('Örneği çalıştıran kod')"><span aria-hidden="true">@for (on of lit(); track $index) {<i class="hit" [class.on]="on && done()" [style.--l]="$index"></i>}</span><code class="sr">{{ code() }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>`,
   styles: `
     :host { display: grid; min-width: 0; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
@@ -23,6 +24,7 @@ import { Typewriter } from '../../core/typewriter';
   `,
 })
 export class CodePanel {
+  protected readonly t = inject(I18n).t;
   readonly code = input.required<string>();
   readonly marks = input<string[]>([]);
   protected readonly lit = computed(() => this.code().split('\n').map((line) => this.marks().some((m) => line.includes(m))));

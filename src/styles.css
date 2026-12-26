@@ -1,8 +1,6 @@
 @import '@fontsource-variable/onest/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
 @import '@fontsource/anton/index.css';
-@import '@fontsource/instrument-serif/index.css';
-@import '@fontsource/instrument-serif/400-italic.css';
 
 :root {
   --bg: #f7f8fa; --ink: #142539; --mute: #4d5f74; --rule: #d9dfe7; --soft: #eaeef3; --panel: #fff;
@@ -20,11 +18,28 @@
   color-scheme: dark;
 }
 
+/* Bölümlerin arka plan tonu */
+/* --tone üst menüde (koyu zemin), --mark sayfa zemininde kullanılır. */
+:root { --page: var(--bg); --tone: #ffc766; --mark: #ffc766; }
+:root[data-section='experience'] { --page: #e9f3fa; --tone: #6cc3f5; --mark: #0b6a9e; }
+:root[data-section='project'] { --page: #f0ecfc; --tone: #ae9cff; --mark: #5a3fd0; }
+:root[data-section='labs'] { --page: #e6f5f0; --tone: #63d8b6; --mark: #0d7a5f; }
+:root[data-section='cases'] { --page: #fbf3e2; --tone: #ffc766; --mark: #965f00; }
+:root[data-section='design'] { --page: #fbedf1; --tone: #ff7a9c; --mark: #c9154a; }
+:root[data-section='about'] { --page: #e9eefc; --tone: #8fb0ff; --mark: #2f55c8; }
+:root[data-theme='dark'][data-section='experience'] { --page: #0a1f2e; --mark: var(--tone); }
+:root[data-theme='dark'][data-section='project'] { --page: #171532; --mark: var(--tone); }
+:root[data-theme='dark'][data-section='labs'] { --page: #09231f; --mark: var(--tone); }
+:root[data-theme='dark'][data-section='cases'] { --page: #241c0f; --mark: var(--tone); }
+:root[data-theme='dark'][data-section='design'] { --page: #251422; --mark: var(--tone); }
+:root[data-theme='dark'][data-section='about'] { --page: #101c38; --mark: var(--tone); }
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-body { background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; }
+body { background: var(--page); transition: background-color .9s var(--ease); color: var(--ink); font: 17px/1.6 var(--sans); overflow-x: clip; }
 h1, h2, h3, h4 { font-weight: 640; letter-spacing: -.03em; line-height: 1.12; text-wrap: balance; }
 h2 { font-size: clamp(34px, 4.6vw, 54px); }
+.next h2 { font-size: clamp(29px, 3.6vw, 42px); }
 button, select, input { font: inherit; color: inherit; }
 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -63,6 +78,12 @@ legend { padding: 0; }
 .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .seg label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 5px; }
 
+/* Soldaki çubuk (rail.ts) göründüğünde tarayıcınınki gizlenir. */
+@media (min-width: 1300px) and (hover: hover) and (pointer: fine) {
+  html.js { scrollbar-width: none; }
+  html.js::-webkit-scrollbar { display: none; }
+}
+
 /* Ekrana giriş */
 .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .js .rv.in { opacity: 1; transform: none; }
@@ -71,7 +92,6 @@ legend { padding: 0; }
 .js h2.rv.in { mask-position: 0 0; }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(.5, 0, .1, 1); }
 
 @media (max-width: 600px) { .seg label { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) {
@@ -83,13 +103,5 @@ legend { padding: 0; }
 
 /* Tema değişimi yalnızca daire animasyonunu kullanır */
 .theming::view-transition-old(root), .theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-
-/* Tasarım geçişinde yazılar esnemesin, resim kırpılarak büyüsün */
-::view-transition-old(lab-name), ::view-transition-new(lab-name),
-::view-transition-old(lab-tag), ::view-transition-new(lab-tag),
-::view-transition-old(lab-date), ::view-transition-new(lab-date),
-::view-transition-old(lab-hour), ::view-transition-new(lab-hour),
-::view-transition-old(lab-place), ::view-transition-new(lab-place),
-::view-transition-old(lab-price), ::view-transition-new(lab-price) { width: auto; height: 100%; }
-::view-transition-old(lab-art), ::view-transition-new(lab-art) { height: 100%; object-fit: cover; overflow: clip; }
-::view-transition-group(lab-art) { overflow: clip; }
+/* Tema değişirken renk bir anda gelir, geçişi daire animasyonu yapar. */
+.theming body { transition: none; }

@@ -1,5 +1,5 @@
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
-import { codeLayers } from '../content/portfolio.tr';
+import { I18n } from '../core/i18n';
 import { onceVisible, reducedMotion } from '../core/browser';
 import { highlight, typeTokens } from '../core/highlight';
 import { LayerId, LayerStore } from '../core/layer-store';
@@ -10,10 +10,10 @@ import { Typewriter } from '../core/typewriter';
   selector: 'app-code-layers',
   imports: [Reveal],
   template: `
-    <h2 appReveal>Listenin arkasındaki kod</h2>
-    <p class="lead" appReveal>Sipariş listesi ekrana gelene kadar dört katmandan geçiyor. Her birinin kısa bir örneği burada.</p>
+    <h2 appReveal>{{ t('Listenin arkasındaki kod') }}</h2>
+    <p class="lead" appReveal>{{ t('Sipariş listesi ekrana gelene kadar dört katmandan geçiyor. Her birinin kısa bir örneği burada.') }}</p>
     <fieldset appReveal class="pick">
-      <legend class="sr">Kod katmanı</legend>
+      <legend class="sr">{{ t('Kod katmanı') }}</legend>
       <div class="seg" [style.--n]="index()">
         <i aria-hidden="true"></i>
         @for (item of layers; track item.id) {
@@ -26,17 +26,17 @@ import { Typewriter } from '../core/typewriter';
         @for (item of [layer()]; track item.id) {
           <div class="copy"><h3>{{ item.title }}</h3><p class="mute">{{ item.text }}</p></div>
         }
-        <button class="btn" type="button" (click)="restart()">Baştan yaz</button>
+        <button class="btn" type="button" (click)="restart()">{{ t('Baştan yaz') }}</button>
       </div>
       <div class="editor">
-        <pre tabindex="0" [attr.aria-label]="'Örnek ' + layer().label + ' kodu'"><code class="sr">{{ layer().code }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>
+        <pre tabindex="0" [attr.aria-label]="t('Örnek {name} kodu', { name: layer().label })"><code class="sr">{{ layer().code }}</code><code aria-hidden="true">@for (t of tokens(); track $index) {<span [class]="t.kind">{{ t.text }}</span>@if (t.caret && !done()) {<i class="caret"></i>}<span class="off">{{ t.hidden }}</span>}</code></pre>
         <div class="out" [class.on]="done()">
           <strong>{{ layer().outputTitle }}</strong>
           @for (line of layer().output; track $index) {<code [style.--i]="$index">{{ line }}</code>}
         </div>
       </div>
     </div>
-    <p class="mute sm note">Örnek kod, bu site için yazıldı.</p>
+    <p class="mute sm note">{{ t('Örnek kod, bu site için yazıldı.') }}</p>
   `,
   styles: `
     :host { display: block; }
@@ -63,11 +63,13 @@ import { Typewriter } from '../core/typewriter';
   `,
 })
 export class CodeLayers {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   private readonly store = inject(LayerStore);
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
-  protected readonly layers = codeLayers;
-  protected readonly layer = computed(() => codeLayers.find((l) => l.id === this.store.selected())!);
-  protected readonly index = computed(() => codeLayers.indexOf(this.layer()));
+  protected readonly layers = this.i18n.content.codeLayers;
+  protected readonly layer = computed(() => this.layers.find((l) => l.id === this.store.selected())!);
+  protected readonly index = computed(() => this.layers.indexOf(this.layer()));
 
   /** Statik HTML'de kodun tamamı görünür; yazma yalnızca tarayıcıda başlar. */
   private readonly writer = new Typewriter();

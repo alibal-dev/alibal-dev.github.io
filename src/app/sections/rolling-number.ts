@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { I18n } from '../core/i18n';
 
 /** Rakamları sayaç gibi döndürür. Ekran okuyucu tek bir sayı duyar. */
 @Component({
@@ -13,9 +14,10 @@ import { Component, computed, input } from '@angular/core';
   `,
 })
 export class RollingNumber {
+  private readonly i18n = inject(I18n);
   readonly value = input.required<number>();
   protected readonly digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-  protected readonly text = computed(() => this.value().toLocaleString('tr-TR'));
+  protected readonly text = computed(() => this.i18n.number(this.value()));
   /** Anahtarlar sağdan sayılır, böylece basamak eklenince birler yerinde kalır. */
   protected readonly cells = computed(() =>
     [...this.text()].map((char, i, all) => ({ key: all.length - i, char, digit: /\d/.test(char) ? +char : null })),

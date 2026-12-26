@@ -11,7 +11,7 @@ export type Grants = Record<string, Action[]>;
 
 // # purchase
 export function withdraw(stock: Stock, amount: number): Stock {
-  if (amount > stock.level) throw new Error('Stok yetersiz');
+  if (amount > stock.level) throw new Error('Not enough stock');
   const level = stock.level - amount;
   const wasSafe = stock.level >= stock.limit;
   return { ...stock, level, alert: wasSafe && level < stock.limit };
@@ -32,7 +32,7 @@ export function approve(request: StockRequest): StockRequest {
     return { ...request, status: 'depot' };
   if (request.status === 'depot')
     return { ...request, status: 'approved' };
-  throw new Error('Talep onay beklemiyor');
+  throw new Error('Request is not waiting for approval');
 }
 
 export function deliver(request: StockRequest, inDepot: number) {
@@ -78,7 +78,7 @@ export function menuFor(grants: Grants, modules: string[]): string[] {
 
 export function toggle(grants: Grants, module: string, action: Action) {
   const removing = can(grants, module, action);
-  // Göremeyen düzenleyemez, düzenleyen görebilir.
+  // Editing requires viewing, so the two change together.
   const next: Action[] = action === 'view'
     ? (removing ? [] : ['view'])
     : (removing ? ['view'] : ['view', 'edit']);

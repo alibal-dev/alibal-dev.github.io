@@ -1,12 +1,15 @@
+import type { Text } from '../core/i18n';
+
 export type OrderStatus = 'preparing' | 'shipped' | 'delivered' | 'cancelled';
 export interface Order {
   id: number;
   customer: string;
-  product: string;
+  product: Text;
   quantity: number;
   total: number;
   status: OrderStatus;
-  date: string;
+  /** Aralık ayının günü */
+  day: number;
 }
 export interface OrderQuery {
   search: string;
@@ -15,7 +18,7 @@ export interface OrderQuery {
 }
 
 export const PAGE_SIZE = 6;
-export const statusLabels: Record<OrderStatus, string> = {
+export const statusLabels: Record<OrderStatus, Text> = {
   preparing: 'Hazırlanıyor',
   shipped: 'Kargoda',
   delivered: 'Teslim edildi',
@@ -23,7 +26,7 @@ export const statusLabels: Record<OrderStatus, string> = {
 };
 
 const CUSTOMERS = ['Çınar Kitabevi', 'Deniz Kırtasiye', 'Atlas Mobilya', 'Işık Elektrik', 'Yonca Kafe', 'Kuzey Spor', 'Mavi Tasarım'];
-const PRODUCTS: [string, number][] = [['Çalışma masası', 4850], ['Defter seti', 240], ['Masa lambası', 690], ['Kahve bardağı', 180], ['Sırt çantası', 1250]];
+const PRODUCTS: [Text, number][] = [['Çalışma masası', 4850], ['Defter seti', 240], ['Masa lambası', 690], ['Kahve bardağı', 180], ['Sırt çantası', 1250]];
 const RECENT: OrderStatus[] = ['preparing', 'shipped', 'preparing', 'preparing', 'shipped', 'cancelled', 'preparing'];
 
 /** Kurgusal örnek veri. */
@@ -37,7 +40,7 @@ export const sampleOrders: Order[] = Array.from({ length: 23 }, (_, i) => {
     quantity,
     total: price * quantity,
     status: RECENT[i] ?? (i % 6 === 0 ? 'cancelled' : i % 5 === 0 ? 'shipped' : 'delivered'),
-    date: `${24 - Math.floor(i / 2)} Aralık`,
+    day: 24 - Math.floor(i / 2),
   };
 });
 

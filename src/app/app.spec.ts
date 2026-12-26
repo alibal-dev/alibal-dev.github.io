@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
+import { FoldStore } from './core/fold-store';
+import { LANG } from './core/i18n';
 import { CvMenu } from './sections/cv-menu';
 import { TicketDemo } from './sections/ticket-demo';
 
@@ -14,8 +16,54 @@ describe('App', () => {
     const ids = [...(shell.nativeElement as HTMLElement).querySelectorAll('nav a')].map((a) => a.getAttribute('href')!.split('#')[1]).filter(Boolean);
     const home = (await RouterTestingHarness.create('/')).routeNativeElement!;
     expect(home.querySelector('h1')?.getAttribute('aria-label')).toBe('Ali Bal');
-    expect(ids.length).toBe(5);
+    expect(ids.length).toBe(6);
     ids.forEach((id) => expect(home.querySelector('#' + id)).not.toBeNull());
+  });
+
+  it('İngilizce sayfalarda Türkçe metin kalmaz', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: LANG, useValue: 'en' }] });
+    const shell = TestBed.createComponent(App);
+    await shell.whenStable();
+    const harness = await RouterTestingHarness.create('/en');
+    const texts = [shell.nativeElement.textContent as string];
+    const tabs = [...harness.routeNativeElement!.querySelectorAll<HTMLInputElement>('input[name=platform-module]')];
+    expect(tabs.length).toBe(5);
+    for (const tab of tabs) {
+      tab.click();
+      await harness.fixture.whenStable();
+      texts.push(harness.routeNativeElement!.textContent!);
+    }
+    // Özel adlar aynı kalır.
+    const rest = texts.join(' ').replace(/Çınar Kitabevi|Deniz Kırtasiye|Işık Elektrik|Mavi Tasarım|Altınbaş/g, '');
+    expect(rest.match(/\S*[çğıöşüÇĞİÖŞÜ]\S*/g)).toBeNull();
+  });
+
+  it('bölüm katlanır, içine giden bağlantı onu yeniden açar', async () => {
+    localStorage.removeItem('folded');
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/');
+    const button = harness.routeNativeElement!.querySelector<HTMLButtonElement>('[aria-controls=fold-labs]')!;
+    button.click();
+    await harness.fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.getElementById('fold-labs')!.classList.contains('folded')).toBe(true);
+    expect(localStorage.getItem('folded')).toBe('["labs"]');
+    TestBed.inject(FoldStore).open('labs');
+    await harness.fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    localStorage.removeItem('folded');
+  });
+
+  it('katlı bölümün içine doğrudan bağlantıyla gelinince yalnızca o bölüm açılır', async () => {
+    localStorage.setItem('folded', '["labs","design"]');
+    history.replaceState(null, '', '#gateway');
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/');
+    await harness.fixture.whenStable();
+    const folded = (id: string) => document.getElementById(id)!.classList.contains('folded');
+    expect([folded('fold-labs'), folded('fold-design')]).toEqual([false, true]);
+    history.replaceState(null, '', location.pathname);
+    localStorage.removeItem('folded');
   });
 
   it('açılış oynatılamazsa içeriği gizli bırakmaz', async () => {

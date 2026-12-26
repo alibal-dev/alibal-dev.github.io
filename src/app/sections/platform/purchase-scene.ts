@@ -1,8 +1,9 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, output, signal } from '@angular/core';
+import { I18n, Text } from '../../core/i18n';
 import { onceVisible, reducedMotion } from '../../core/browser';
 import { bestQuote, Quote, receive, Stock, withdraw } from './rules';
 
-const STAGES = ['Stok', 'Uyarı', 'Talep', 'Onay', 'Teklif', 'Sipariş', 'Teslim'];
+const STAGES: Text[] = ['Stok', 'Uyarı', 'Talep', 'Onay', 'Teklif', 'Sipariş', 'Teslim'];
 const PAUSE = [900, 1900, 1700, 1700, 4200, 2000];
 const ORDER = 160;
 const START: Stock = { level: 74, limit: 50, alert: false };
@@ -11,48 +12,50 @@ const START: Stock = { level: 74, limit: 50, alert: false };
   selector: 'app-purchase-scene',
   template: `
     <div class="stock">
-      <p><strong>Enjektör 5 cc</strong><b [class.low]="stock().level < stock().limit">{{ stock().level }} adet</b></p>
+      <p><strong>{{ t('Enjektör 5 cc') }}</strong><b [class.low]="stock().level < stock().limit">{{ t('{n} adet', { n: stock().level }) }}</b></p>
       <div class="level"><i [class.low]="stock().level < stock().limit" [style.--v]="stock().level / 220"></i><s [style.--v]="stock().limit / 220"></s></div>
     </div>
     <ol class="path" [style.--at]="stage()">
-      @for (name of stages; track name) {<li [class.past]="$index <= stage()" [class.now]="$index === stage()">{{ name }}</li>}
+      @for (name of stages; track name) {<li [class.past]="$index <= stage()" [class.now]="$index === stage()">{{ t(name) }}</li>}
       <i aria-hidden="true"></i>
     </ol>
     <div class="view" role="status">
       @switch (stage()) {
-        @case (0) {<div animate.enter="in"><p>Stok eşiğin üzerinde. Depodan 36 adet çıkınca süreç başlar.</p></div>}
-        @case (1) {<div class="card alert" animate.enter="ring"><strong>Kritik stok</strong><p>{{ stock().level }} adet kaldı, eşik {{ stock().limit }}.</p></div>}
-        @case (2) {<div class="card" animate.enter="in"><strong>Dış talep oluşturuldu</strong><p>{{ order }} adet enjektör isteniyor.</p></div>}
-        @case (3) {<div class="card" animate.enter="in"><strong>Satın alma onayladı</strong><p>Kalem teklif toplamaya hazır.</p><em animate.enter="stamp">Onaylandı</em></div>}
+        @case (0) {<div animate.enter="in"><p>{{ t('Stok eşiğin üzerinde. Depodan 36 adet çıkınca süreç başlar.') }}</p></div>}
+        @case (1) {<div class="card alert" animate.enter="ring"><strong>{{ t('Kritik stok') }}</strong><p>{{ t('{n} adet kaldı, eşik {limit}.', { n: stock().level, limit: stock().limit }) }}</p></div>}
+        @case (2) {<div class="card" animate.enter="in"><strong>{{ t('Dış talep oluşturuldu') }}</strong><p>{{ t('{n} adet enjektör isteniyor.', { n: order }) }}</p></div>}
+        @case (3) {<div class="card" animate.enter="in"><strong>{{ t('Satın alma onayladı') }}</strong><p>{{ t('Kalem teklif toplamaya hazır.') }}</p><em animate.enter="stamp">{{ t('Onaylandı') }}</em></div>}
         @case (4) {
           <div animate.enter="in">
-            <label class="urgent"><input type="checkbox" [checked]="urgent()" (change)="setUrgent()" />Acil, hızlı gelen öne çıksın</label>
+            <label class="urgent"><input type="checkbox" [checked]="urgent()" (change)="setUrgent()" />{{ t('Acil, hızlı gelen öne çıksın') }}</label>
             <div class="quotes">
               @for (q of quotes; track q.supplier) {
-                <button type="button" [class.best]="q === best()" [style.--i]="$index" (click)="choose(q)"><strong>{{ q.supplier }}</strong><span>{{ q.price.toFixed(2).replace('.', ',') }} ₺</span><span>{{ q.days }} gün</span></button>
+                <button type="button" [class.best]="q === best()" [style.--i]="$index" (click)="choose(q)"><strong>{{ q.supplier }}</strong><span>{{ price(q) }}</span><span>{{ days(q) }}</span></button>
               }
             </div>
           </div>
         }
-        @case (5) {<div class="card" animate.enter="in"><strong>{{ picked().supplier }} siparişi yolda</strong><p>{{ order }} adet, {{ picked().days }} gün içinde.</p><div class="road" aria-hidden="true"><i></i></div></div>}
-        @case (6) {<div class="card" animate.enter="in"><strong>Teslim alındı</strong><p>Stok {{ stock().level }} adede çıktı, uyarı kapandı.</p></div>}
+        @case (5) {<div class="card" animate.enter="in"><strong>{{ t('{name} siparişi yolda', { name: picked().supplier }) }}</strong><p>{{ t('{n} adet, {days} içinde.', { n: order, days: days(picked()) }) }}</p><div class="road" aria-hidden="true"><i></i></div></div>}
+        @case (6) {<div class="card" animate.enter="in"><strong>{{ t('Teslim alındı') }}</strong><p>{{ t('Stok {n} adede çıktı, uyarı kapandı.', { n: stock().level }) }}</p></div>}
       }
     </div>
     <div class="acts">
-      @if (stage() === 6) {<button class="btn" type="button" (click)="replay()">Baştan oynat</button>}
-      @else {<button class="btn" type="button" (click)="next()">{{ stage() === 0 ? '36 adet çık' : stage() === 4 ? 'Önerileni seç' : 'Sonraki adım' }}</button>}
+      @if (stage() === 6) {<button class="btn" type="button" (click)="replay()">{{ t('Baştan oynat') }}</button>}
+      @else {<button class="btn" type="button" (click)="next()">{{ stage() === 0 ? t('36 adet çık') : stage() === 4 ? t('Önerileni seç') : t('Sonraki adım') }}</button>}
     </div>
   `,
   styleUrls: ['./scene.css', './purchase-scene.css'],
 })
 export class PurchaseScene {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   readonly marks = output<string[]>();
   protected readonly stages = STAGES;
   protected readonly order = ORDER;
   protected readonly quotes: Quote[] = [
-    { supplier: 'Tedarikçi A', price: 4.1, days: 3 },
-    { supplier: 'Tedarikçi B', price: 3.85, days: 7 },
-    { supplier: 'Tedarikçi C', price: 4.4, days: 1 },
+    { supplier: this.t('Tedarikçi A'), price: 4.1, days: 3 },
+    { supplier: this.t('Tedarikçi B'), price: 3.85, days: 7 },
+    { supplier: this.t('Tedarikçi C'), price: 4.4, days: 1 },
   ];
   protected readonly stage = signal(0);
   protected readonly stock = signal(START);
@@ -68,6 +71,14 @@ export class PurchaseScene {
       if (!reducedMotion()) destroy.onDestroy(onceVisible(host, () => this.plan(), 0.5));
     });
     destroy.onDestroy(() => clearTimeout(this.timer));
+  }
+
+  protected price(quote: Quote): string {
+    return `${this.i18n.number(quote.price, 2)} ₺`;
+  }
+
+  protected days({ days }: Quote): string {
+    return days === 1 ? this.t('1 gün') : this.t('{n} gün', { n: days });
   }
 
   protected next(): void {

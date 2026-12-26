@@ -18,7 +18,7 @@ const LEGS: Leg[] = [
   { time: 0.45, from: 7.5, to: 7.5, lane: 3.3, label: '' },
   { time: 1.15, from: 7.5, to: 13, lane: 3.3, label: 'SELECT', color: API, hits: 2 },
   { time: 0.5, from: 13, to: 13, lane: 3.3, label: '' },
-  { time: 1.15, from: 13, to: 7.5, lane: 3.95, label: '20 kayıt', color: DB, hits: 1 },
+  { time: 1.15, from: 13, to: 7.5, lane: 3.95, label: 'rows', color: DB, hits: 1 },
   { time: 0.4, from: 7.5, to: 7.5, lane: 3.95, label: '' },
   { time: 1.15, from: 7.5, to: 2, lane: 3.95, label: '200 OK', color: API, hits: 0 },
   { time: 1.3, from: 2, to: 2, lane: 3.95, label: '' },
@@ -60,7 +60,7 @@ export class StackSceneRenderer {
   private aim: Point = [0, 0];
   private tilt: Point = [0, 0];
 
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly rowsLabel: string) {
     this.c = canvas.getContext('2d')!;
   }
 
@@ -231,7 +231,8 @@ export class StackSceneRenderer {
     const [x, y] = this.p(at(t), leg.lane, -0.62);
     const size = Math.max(12, u * 0.28);
     c.font = `600 ${size}px "JetBrains Mono Variable", Consolas, monospace`;
-    const width = c.measureText(leg.label).width + size * 1.3;
+    const label = leg.label === 'rows' ? this.rowsLabel : leg.label;
+    const width = c.measureText(label).width + size * 1.3;
     const left = Math.min(this.w - width - 2, Math.max(2, x - width / 2));
     c.fillStyle = '#F1F2F4';
     c.beginPath();
@@ -239,7 +240,7 @@ export class StackSceneRenderer {
     c.fill();
     c.fillStyle = '#142539';
     c.textBaseline = 'middle';
-    c.fillText(leg.label, left + size * 0.65, y);
+    c.fillText(label, left + size * 0.65, y);
     c.textBaseline = 'alphabetic';
   }
 

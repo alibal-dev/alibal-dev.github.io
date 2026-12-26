@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { I18n } from '../core/i18n';
 import { Reveal } from '../core/reveal';
 import { RollingNumber } from './rolling-number';
 
@@ -12,16 +13,16 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
   template: `
     <div class="grid" appReveal>
       <div>
-        <h3>Koltuk seçimi ve bilet</h3>
-        <p class="mute">En fazla dört koltuk seç, sonra düğmeyi basılı tutarak onayla.</p>
+        <h3>{{ t('Koltuk seçimi ve bilet') }}</h3>
+        <p class="mute">{{ t('En fazla dört koltuk seç, sonra düğmeyi basılı tutarak onayla.') }}</p>
         <div class="hall">
-          <p class="scene" aria-hidden="true">Sahne</p>
+          <p class="scene" aria-hidden="true">{{ t('Sahne') }}</p>
           @for (row of rows; track row.name) {
-            <div class="row" role="group" [attr.aria-label]="row.name + ' sırası, ' + row.price + ' TL'">
+            <div class="row" role="group" [attr.aria-label]="t('{row} sırası, {price} TL', { row: row.name, price: row.price })">
               <span aria-hidden="true">{{ row.name }}</span>
               @for (seat of row.seats; track seat.id) {
                 <button type="button" [class.aisle]="$index === 3" [disabled]="seat.sold || !!ticket() || (full() && !isPicked(seat.id))" [class.sold]="seat.sold"
-                  [attr.aria-pressed]="isPicked(seat.id)" [attr.aria-label]="'Koltuk ' + seat.id + (seat.sold ? ', dolu' : '')" (click)="toggle(seat.id)">{{ $index + 1 }}</button>
+                  [attr.aria-pressed]="isPicked(seat.id)" [attr.aria-label]="t(seat.sold ? 'Koltuk {id}, dolu' : 'Koltuk {id}', { id: seat.id })" (click)="toggle(seat.id)">{{ $index + 1 }}</button>
               }
               <span class="cost">{{ row.price }} TL</span>
             </div>
@@ -30,12 +31,12 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
         <div class="pay">
           <p class="total"><app-rolling-number [value]="total()" /> TL</p>
           @if (ticket()) {
-            <button class="btn" type="button" (click)="reset()">Yeni bilet</button>
+            <button class="btn" type="button" (click)="reset()">{{ t('Yeni bilet') }}</button>
           } @else {
             <button class="hold" type="button" [class.holding]="holding()" [disabled]="!picked().length"
               (pointerdown)="start()" (pointerup)="cancel()" (pointerleave)="cancel()" (pointercancel)="cancel()" (contextmenu)="$event.preventDefault()"
               (keydown.enter)="key($event)" (keydown.space)="key($event)" (keyup)="cancel()" (blur)="cancel()" (click)="assistive($event)">
-              <span>{{ holding() ? 'Bırakma…' : 'Basılı tut, onayla' }}</span>
+              <span>{{ holding() ? t('Bırakma…') : t('Basılı tut, onayla') }}</span>
             </button>
           }
         </div>
@@ -43,13 +44,13 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
       <div class="printer" role="status">
         <div class="slot" aria-hidden="true"></div>
         <div class="paper">
-          @if (ticket(); as t) {
+          @if (ticket(); as printed) {
             <div class="ticket" animate.enter="print">
-              <div class="main"><p>14 Mart, 21.00</p><h4>Gece Treni</h4><p>Eski İstasyon Sahnesi, Ankara</p><div class="code" aria-hidden="true"></div></div>
-              <div class="stub"><p>Koltuk</p><strong>{{ t.seats }}</strong><p>{{ t.total }} TL</p></div>
+              <div class="main"><p>{{ t('14 Temmuz, 21.00') }}</p><h4>{{ t('Yaz Konseri') }}</h4><p>{{ t('Açık Hava Sahnesi') }}</p><div class="code" aria-hidden="true"></div></div>
+              <div class="stub"><p>{{ t('Koltuk') }}</p><strong>{{ printed.seats }}</strong><p>{{ printed.total }} TL</p></div>
             </div>
           } @else {
-            <p class="mute empty">Biletin burada basılacak.</p>
+            <p class="mute empty">{{ t('Biletin burada basılacak.') }}</p>
           }
         </div>
       </div>
@@ -58,6 +59,8 @@ const SOLD = new Set(['A3', 'A4', 'B6', 'C1', 'C2', 'C7', 'D5']);
   styleUrl: './ticket-demo.css',
 })
 export class TicketDemo {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   protected readonly rows = ['A', 'B', 'C', 'D'].map((name, i) => ({
     name,
     price: i < 2 ? 650 : 450,
@@ -111,6 +114,6 @@ export class TicketDemo {
 
   private confirm(): void {
     this.cancel();
-    this.ticket.set({ seats: this.picked().join(' '), total: this.total().toLocaleString('tr-TR') });
+    this.ticket.set({ seats: this.picked().join(' '), total: this.i18n.number(this.total()) });
   }
 }

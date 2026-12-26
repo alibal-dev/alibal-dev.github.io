@@ -1,5 +1,6 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18n } from '../core/i18n';
 import { site } from '../content/portfolio.tr';
 import { reducedMotion, wait } from '../core/browser';
 import { LayerId } from '../core/layer-store';
@@ -17,22 +18,22 @@ import { StackSceneRenderer } from './stack-scene.renderer';
         <h1 aria-label="Ali Bal">
           @for (letter of letters; track $index) {<span aria-hidden="true" [style.--i]="$index" [class.gap]="letter === 'B'">{{ letter }}</span>}
         </h1>
-        <p class="role">Full-stack yazılım geliştirici</p>
-        <p class="txt">C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.</p>
+        <p class="role">{{ t('Full-stack yazılım geliştirici') }}</p>
+        <p class="txt">{{ t('C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.') }}</p>
         <div class="links acts">
           <app-cv-menu class="start" />
-          <a routerLink="/" fragment="experience">Deneyimim</a>
+          <a [routerLink]="i18n.home" fragment="experience">{{ t('Deneyimim') }}</a>
           <a [href]="site.github">GitHub</a>
           <a [href]="site.linkedin">LinkedIn</a>
         </div>
       </div>
       <div>
         <canvas #scene role="img" [class.hot]="hot()" (pointermove)="move($event)" (pointerleave)="leave()" (click)="pick($event)"
-          aria-label="Bir istek Angular arayüzünden .NET API’ye, oradan SQL Server’a gider ve yanıt ekrana döner."></canvas>
+          [attr.aria-label]="t('Bir istek Angular arayüzünden .NET API’ye, oradan SQL Server’a gider ve yanıt ekrana döner.')"></canvas>
         <div class="ctl">
-          <span class="sm">Bir katmana tıklayınca kodu açılır.</span>
-          <button class="btn line" type="button" (click)="send()">İstek gönder</button>
-          <button class="btn line" type="button" (click)="toggle()">{{ running() ? 'Duraklat' : 'Oynat' }}</button>
+          <span class="sm">{{ t('Bir katmana tıklayınca kodu açılır.') }}</span>
+          <button class="btn line" type="button" (click)="send()">{{ t('İstek gönder') }}</button>
+          <button class="btn line" type="button" (click)="toggle()">{{ running() ? t('Duraklat') : t('Oynat') }}</button>
         </div>
       </div>
     </div>
@@ -74,9 +75,16 @@ import { StackSceneRenderer } from './stack-scene.renderer';
       .grid { grid-template-columns: minmax(0, 1fr); padding-block: 36px 48px; }
       canvas { width: calc(100% + 28px); margin-left: -14px; }
     }
+    /* Tek satıra sığmayan genişliklerde dört bağlantı 2 x 2 eşit kutu */
+    @media (max-width: 600px), (min-width: 901px) and (max-width: 1160px) {
+      .acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .acts > a { display: grid; place-items: center; min-height: 46px; border: 1px solid #7f93a8; border-radius: 6px; font-size: 16px; font-weight: 580; text-decoration: none; }
+    }
   `,
 })
 export class Hero {
+  protected readonly i18n = inject(I18n);
+  protected readonly t = this.i18n.t;
   readonly layerPicked = output<LayerId>();
   protected readonly site = site;
   protected readonly letters = [...'AliBal'];
@@ -100,7 +108,7 @@ export class Hero {
     afterNextRender(() => {
       const el = this.canvas().nativeElement;
       if (typeof ResizeObserver === 'undefined' || !el.getContext('2d')) return this.showContent();
-      const scene = (this.scene = new StackSceneRenderer(el));
+      const scene = (this.scene = new StackSceneRenderer(el, this.t('20 kayıt')));
       if (reducedMotion()) {
         this.running.set(false);
         scene.settle();

@@ -95,21 +95,9 @@ export const job = {
   role: 'Yazılım Geliştirme Uzman Yardımcısı',
   period: 'Temmuz 2025 – devam ediyor',
   work: [
-    {
-      title: 'Hastane Bilgi Yönetim Sistemi',
-      text: [
-        'Modüler monolit yapısındaki HBYS’de C# ile klinik ve idari modüller geliştirdim. Üstlendiğim modüllerin backend sürecini baştan sona yürüttüm: SQL Server şemalarını tasarladım, iş kurallarını uyguladım, REST API’leri ASP.NET Core Minimal API ve Carter ile yazdım.',
-        'Okuma ve yazma işlemlerini CQRS ve MediatR ile ayırdım, istek doğrulamasını FluentValidation ile ekledim. SOAP ve REST entegrasyonları üzerinde çalıştım, gerçek zamanlı iletişim için SignalR Hub’ları geliştirdim.',
-      ],
-    },
-    {
-      title: 'API Gateway',
-      text: ['İç yapay zekâ servislerine erişim sağlayan ve canlıda çalışan API gateway’i .NET 10 ve YARP ile tasarlayıp geliştirdim. JWT doğrulama, istek sınırlandırma ve akışlı yanıt desteği ekledim.'],
-    },
-    {
-      title: 'Web arayüzü',
-      text: ['İşe frontend geliştirmeyle başladım. İlk dört ay Angular, TypeScript ve PrimeNG ile kurumsal arayüzler geliştirdim, RxJS ile REST API entegrasyonlarında görev aldım. Şu anda arayüz, backend ve veritabanı tarafında birlikte çalışıyorum.'],
-    },
+    { title: 'Hastane Bilgi Yönetim Sistemi', text: 'Klinik ve idari modüller geliştirdim, üstlendiğim modüllerin backend’ini veritabanından API’ye kadar yazdım.', tech: 'C#, ASP.NET Core, SQL Server, CQRS, SignalR' },
+    { title: 'API Gateway', text: 'İç yapay zekâ servislerine erişim sağlayan ve canlıda çalışan gateway’i tasarlayıp geliştirdim.', tech: '.NET 10, YARP, JWT' },
+    { title: 'Web arayüzü', text: 'İşe kurumsal arayüzler geliştirerek başladım, şu anda arayüz, backend ve veritabanında birlikte çalışıyorum.', tech: 'Angular, TypeScript, PrimeNG, RxJS' },
   ],
 };
 

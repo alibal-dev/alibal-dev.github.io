@@ -18,16 +18,4 @@ export function onceVisible(el: Element, run: () => void, threshold = 0.35): () 
   return () => io.disconnect();
 }
 
-/** DOM değişikliğini destekleniyorsa View Transition ile yapar. */
-export function withTransition(change: () => void): Promise<void> {
-  if (typeof document === 'undefined' || !document.startViewTransition || reducedMotion()) {
-    change();
-    return Promise.resolve();
-  }
-  const transition = document.startViewTransition(change);
-  // Sekme arka plana geçerse animasyon iptal olur; değişikliğin kendisi yine uygulanır.
-  transition.ready.catch(() => undefined);
-  return transition.finished.catch(() => undefined);
-}
-
 export const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));

@@ -1,29 +1,30 @@
-import { Component, computed, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
+import { I18n, Text } from '../../core/i18n';
 import { approve, deliver, StockRequest } from './rules';
 
 const START: StockRequest = { amount: 40, delivered: 0, status: 'manager' };
-const PEOPLE = ['Talep eden', 'Birim amiri', 'Depo', 'Teslim'];
+const PEOPLE: Text[] = ['Talep eden', 'Birim amiri', 'Depo', 'Teslim'];
 
 @Component({
   selector: 'app-request-scene',
   template: `
     <ol class="people">
-      @for (name of people; track name) {<li [class.ok]="$index < place()" [class.now]="$index === place()" [class.no]="request().status === 'rejected' && $index === place()"><i aria-hidden="true">{{ request().status === 'rejected' && $index === place() ? '✕' : $index < place() ? '✓' : $index + 1 }}</i>{{ name }}</li>}
+      @for (name of people; track name) {<li [class.ok]="$index < place()" [class.now]="$index === place()" [class.no]="request().status === 'rejected' && $index === place()"><i aria-hidden="true">{{ request().status === 'rejected' && $index === place() ? '✕' : $index < place() ? '✓' : $index + 1 }}</i>{{ t(name) }}</li>}
     </ol>
     <div>
-      <p class="top"><strong>Tek kullanımlık önlük</strong><b>{{ request().delivered }} / {{ request().amount }}</b></p>
+      <p class="top"><strong>{{ t('Tek kullanımlık önlük') }}</strong><b>{{ request().delivered }} / {{ request().amount }}</b></p>
       <div class="cells" aria-hidden="true">@for (n of cells; track n) {<i [class.on]="n < request().delivered" [style.--i]="n % 25"></i>}</div>
-      <p class="hint">Depoda {{ depot() }} adet var.</p>
+      <p class="hint">{{ t('Depoda {n} adet var.', { n: depot() }) }}</p>
     </div>
     <div class="card" role="status">@for (t of [text()]; track t) {<p animate.enter="in">{{ t }}</p>}</div>
     <div class="acts">
       @switch (request().status) {
-        @case ('manager') {<button class="btn" type="button" (click)="ok()">Amir onaylasın</button><button class="btn" type="button" (click)="reject()">Reddet</button>}
-        @case ('depot') {<button class="btn" type="button" (click)="ok()">Depo onaylasın</button><button class="btn" type="button" (click)="reject()">Reddet</button>}
+        @case ('manager') {<button class="btn" type="button" (click)="ok()">{{ t('Amir onaylasın') }}</button><button class="btn" type="button" (click)="reject()">{{ t('Reddet') }}</button>}
+        @case ('depot') {<button class="btn" type="button" (click)="ok()">{{ t('Depo onaylasın') }}</button><button class="btn" type="button" (click)="reject()">{{ t('Reddet') }}</button>}
         @case ('approved') {
-          @if (depot()) {<button class="btn" type="button" (click)="give()">Eldekini teslim et</button>} @else {<button class="btn" type="button" (click)="depot.set(30)">Depoya 30 adet gelsin</button>}
+          @if (depot()) {<button class="btn" type="button" (click)="give()">{{ t('Eldekini teslim et') }}</button>} @else {<button class="btn" type="button" (click)="depot.set(30)">{{ t('Depoya 30 adet gelsin') }}</button>}
         }
-        @default {<button class="btn" type="button" (click)="reset()">Yeni talep</button>}
+        @default {<button class="btn" type="button" (click)="reset()">{{ t('Yeni talep') }}</button>}
       }
     </div>
   `,
@@ -48,6 +49,7 @@ const PEOPLE = ['Talep eden', 'Birim amiri', 'Depo', 'Teslim'];
   `,
 })
 export class RequestScene {
+  protected readonly t = inject(I18n).t;
   readonly marks = output<string[]>();
   protected readonly people = PEOPLE;
   protected readonly cells = Array.from({ length: START.amount }, (_, i) => i);
@@ -57,11 +59,11 @@ export class RequestScene {
   protected readonly place = computed(() => ({ manager: 1, depot: 2, approved: 3, done: 4, rejected: this.stoppedAt() })[this.request().status]);
   protected readonly text = computed(() => {
     const { status, amount, delivered } = this.request();
-    if (status === 'manager') return 'Talep önce birim amirinin onayına düşer.';
-    if (status === 'depot') return 'Amir onayladı. Depo kararı ancak şimdi verilebilir.';
-    if (status === 'done') return 'Tüm miktar teslim edildi, talep kapandı.';
-    if (status === 'rejected') return 'Talep reddedildi, sonraki adımlara geçmez.';
-    return delivered ? `Eldeki yetmedi. ${amount - delivered} adet bekliyor, talep açık kalır.` : 'Onaylandı. Depo elindekini teslim edebilir.';
+    if (status === 'manager') return this.t('Talep önce birim amirinin onayına düşer.');
+    if (status === 'depot') return this.t('Amir onayladı. Depo kararı ancak şimdi verilebilir.');
+    if (status === 'done') return this.t('Tüm miktar teslim edildi, talep kapandı.');
+    if (status === 'rejected') return this.t('Talep reddedildi, sonraki adımlara geçmez.');
+    return delivered ? this.t('Eldeki yetmedi. {n} adet bekliyor, talep açık kalır.', { n: amount - delivered }) : this.t('Onaylandı. Depo elindekini teslim edebilir.');
   });
 
   protected ok(): void {
