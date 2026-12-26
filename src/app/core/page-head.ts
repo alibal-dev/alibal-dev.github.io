@@ -23,10 +23,10 @@ export function setPageHead(): void {
   }
 
   if (lang === 'tr') return;
-  meta.updateTag({ name: 'description', content: 'Ali Bal is a full-stack software developer who builds backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.' });
-  meta.updateTag({ property: 'og:title', content: 'Ali Bal | Full-stack Developer' });
+  meta.updateTag({ name: 'description', content: 'Ali Bal is a Full-Stack Developer who builds backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.' });
+  meta.updateTag({ property: 'og:title', content: 'Ali Bal | Full-Stack Developer' });
   meta.updateTag({ property: 'og:description', content: 'Full-stack development with Angular, .NET and SQL Server.' });
+  meta.updateTag({ property: 'og:url', content: SITE + homes.en });
   meta.updateTag({ property: 'og:locale', content: 'en_US' });
-  meta.updateTag({ property: 'og:image', content: `${SITE}/og-en.png` });
-  meta.updateTag({ property: 'og:image:alt', content: 'Ali Bal, full-stack software developer' });
+  meta.updateTag({ property: 'og:image:alt', content: 'Ali Bal, Full-Stack Developer' });
 }

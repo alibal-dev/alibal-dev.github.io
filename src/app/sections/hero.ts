@@ -17,7 +17,7 @@ import { StackSceneRenderer } from './stack-scene.renderer';
         <h1 aria-label="Ali Bal">
           @for (letter of letters; track $index) {<span aria-hidden="true" [style.--i]="$index" [class.gap]="letter === 'B'">{{ letter }}</span>}
         </h1>
-        <p class="role">{{ t('Full-stack yazılım geliştirici') }}</p>
+        <p class="role">Full-Stack Developer</p>
         <p class="txt">{{ t('C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.') }}</p>
         <div class="links acts">
           <app-cv-menu class="start" />

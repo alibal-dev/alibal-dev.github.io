@@ -24,7 +24,6 @@ export const texts = {
   'CV indiriliyor': 'Downloading CV',
 
   // Açılış
-  'Full-stack yazılım geliştirici': 'Full-stack software developer',
   'C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.':
     'I build backends with C# and ASP.NET Core, and user interfaces with Angular and TypeScript.',
   Deneyimim: 'Experience',
