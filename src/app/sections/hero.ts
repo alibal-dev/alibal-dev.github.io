@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { site } from '../content/portfolio.tr';
 import { reducedMotion, wait } from '../core/browser';
 import { LayerId } from '../core/layer-store';
+import { CvMenu } from './cv-menu';
 import { INTRO, IntroRenderer } from './intro.renderer';
 import { StackSceneRenderer } from './stack-scene.renderer';
 
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink],
+  imports: [RouterLink, CvMenu],
   host: { class: 'navy' },
   template: `
     <div class="wrap grid">
@@ -19,11 +20,8 @@ import { StackSceneRenderer } from './stack-scene.renderer';
         <p class="role">Full-stack yazılım geliştirici</p>
         <p class="txt">C# ve ASP.NET Core ile backend, Angular ve TypeScript ile kullanıcı arayüzleri geliştiriyorum.</p>
         <div class="links acts">
-          @if (site.cv; as cv) {
-            <a class="btn" [href]="cv" download>CV’mi indir (PDF)</a>
-          } @else {
-            <a class="btn" routerLink="/" fragment="experience">Deneyimime bak</a>
-          }
+          <app-cv-menu class="start" />
+          <a routerLink="/" fragment="experience">Deneyimim</a>
           <a [href]="site.github">GitHub</a>
           <a [href]="site.linkedin">LinkedIn</a>
         </div>
@@ -53,7 +51,7 @@ import { StackSceneRenderer } from './stack-scene.renderer';
     h1 span:nth-child(3n):hover { color: #6cc3f5; }
     .role { font-size: clamp(23px, 2.5vw, 30px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin: 22px 0 14px; text-wrap: balance; }
     .txt { color: #c3d0dd; max-width: 44ch; }
-    .acts { margin-top: 26px; }
+    .acts { position: relative; z-index: 2; margin-top: 26px; }
     canvas { display: block; width: 100%; aspect-ratio: 900 / 455; }
     canvas.hot { cursor: pointer; }
     .ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; color: #c3d0dd; }
@@ -64,11 +62,11 @@ import { StackSceneRenderer } from './stack-scene.renderer';
     /* Açılış oynarken içerik bekler; sınıfı index.html ekler. */
     :host-context(.intro) .grid { pointer-events: none; }
     :host-context(.intro) :is(h1 span, .role, .txt, .acts, .ctl) { animation: none; opacity: 0; }
-    :host-context(.intro-end) h1 span { animation: show .25s linear .45s both; }
+    :host-context(.intro-end) h1 span { animation: show .3s linear .85s both; }
     :host-context(.intro-end) .role { animation-delay: 0s; }
     :host-context(.intro-end) .txt { animation-delay: .1s; }
     :host-context(.intro-end) .acts { animation-delay: .2s; }
-    :host-context(.intro-end) .ctl { animation: show .5s linear .6s both; }
+    :host-context(.intro-end) .ctl { animation: show .5s linear 1.1s both; }
     @keyframes show { from { opacity: 0; } }
     @keyframes letter { from { opacity: 0; transform: translateY(.7em) rotate(12deg); } }
     @keyframes up { from { opacity: 0; transform: translateY(20px); } }
@@ -162,7 +160,7 @@ export class Hero {
     root.dataset['intro'] = 'on';
     const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
     // Kareler çok yavaş gelse bile içerik en geç bu sürede görünür.
-    const limit = setTimeout(() => stop(), 6000);
+    const limit = setTimeout(() => stop(), 10000);
     const stop = () => {
       clearTimeout(limit);
       this.stopIntro = undefined;

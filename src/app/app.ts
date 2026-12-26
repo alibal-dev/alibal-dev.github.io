@@ -3,10 +3,11 @@ import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ActiveSection } from './core/active-section';
 import { reducedMotion } from './core/browser';
+import { CvMenu } from './sections/cv-menu';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CvMenu, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -18,7 +19,7 @@ export class App {
     { id: 'project', label: 'Proje', small: true },
     { id: 'gateway', label: 'Gateway', small: false },
     { id: 'about', label: 'Hakkımda', small: false },
-    { id: 'contact', label: 'İletişim', small: true },
+    { id: 'contact', label: 'İletişim', small: false },
   ];
 
   constructor() {

@@ -5,8 +5,8 @@ export const site = {
   email: 'alibaldev@outlook.com',
   github: 'https://github.com/alibal-dev',
   linkedin: 'https://www.linkedin.com/in/ali-bal-dev/',
-  /** PDF hazır olunca public/cv içine koyup yolu yaz: 'cv/ali-bal-tr.pdf' */
-  cv: null as string | null,
+  /** public/cv içindeki dosyalar. Telefon numarası içermez. */
+  cv: { tr: 'cv/Ali-Bal-CV-TR.pdf', en: 'cv/Ali-Bal-CV-EN.pdf' },
   /** Sipariş uygulaması yayına çıkmadan site yayınlanacaksa false yap. */
   showPlannedProject: true,
 };
@@ -110,6 +110,74 @@ export const job = {
       title: 'Web arayüzü',
       text: ['İşe frontend geliştirmeyle başladım. İlk dört ay Angular, TypeScript ve PrimeNG ile kurumsal arayüzler geliştirdim, RxJS ile REST API entegrasyonlarında görev aldım. Şu anda arayüz, backend ve veritabanı tarafında birlikte çalışıyorum.'],
     },
+  ],
+};
+
+/** Stok ve talep akışının örnek kodu. `steps`: satır numarası → akışın hangi adımlarında yanacağı. */
+export const flowCode: { label: string; color: string; code: string; steps: Record<number, number[]> }[] = [
+  {
+    label: 'Angular',
+    color: 'var(--ui)',
+    code: `export const StockStore = signalStore(
+  withState(initialState),
+  withComputed(({ products }) => ({
+    critical: computed(() =>
+      products().filter(p => p.quantity < p.limit)),
+  })),
+  withMethods(store => ({
+    setRequests: (requests: StockRequest[]) =>
+      patchState(store, { requests }),
+    setProducts: (products: Product[]) =>
+      patchState(store, { products }),
+  })),
+);`,
+    steps: { 3: [1], 4: [1], 7: [2, 3], 8: [2, 3], 9: [4], 10: [4] },
+  },
+  {
+    label: '.NET',
+    color: 'var(--api)',
+    code: `public void Withdraw(Product product, int amount)
+{
+    product.Quantity -= amount;
+    if (product.Quantity < product.Limit)
+        requests.Add(new StockRequest(product));
+}
+
+public void Approve(StockRequest request)
+{
+    request.Status = RequestStatus.Approved;
+    request.Product.Quantity += request.Amount;
+}`,
+    steps: { 2: [1], 3: [1], 4: [2], 9: [3], 10: [4] },
+  },
+  {
+    label: 'SQL',
+    color: 'var(--db)',
+    code: `SELECT Id, Name, Quantity
+FROM Products
+WHERE Quantity < Limit;
+
+INSERT INTO Requests (ProductId, Amount, Status)
+VALUES (@productId, @amount, 'Pending');
+
+UPDATE Requests SET Status = 'Approved'
+WHERE Id = @requestId;
+
+UPDATE Products SET Quantity += @amount
+WHERE Id = @productId;`,
+    steps: { 0: [1], 1: [1], 2: [1], 4: [2], 5: [2], 7: [3], 8: [3], 10: [4], 11: [4] },
+  },
+];
+
+export const platform = {
+  title: 'Web tabanlı yönetim platformu',
+  summary: 'Stok, talep, cihaz bakım ve onarım, teknik servis ve nükleer tıp gibi birçok modülden oluşan kişisel projem. Geliştirmeye devam ediyorum.',
+  tech: 'Angular 22, TypeScript 6, PrimeNG 22, Tailwind CSS 4',
+  parts: [
+    { name: 'Ekranlar', color: 'var(--ui)', text: 'Birçok modülün ekranlarını geliştirdim.' },
+    { name: 'Ortak bileşenler', color: 'var(--ui)', text: 'Ekranlarda yeniden kullanılabilen özel tablo, sekme ve tarih seçici bileşenleri yazdım.' },
+    { name: 'Veri yönetimi', color: 'var(--api)', text: 'Ortak verileri NgRx Signals ile yönettim. Mock veri ile REST API arasında yapılandırılabilir geçiş ekledim.' },
+    { name: 'Backend ve veritabanı', color: 'var(--db)', text: '.NET stok iş kurallarına, entegrasyon testlerine ve SQL Server veritabanının kurulmasına katkı sağladım.' },
   ],
 };
 

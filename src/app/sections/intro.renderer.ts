@@ -16,7 +16,7 @@ const COLORS = ['#FF7A9C', '#AE9CFF', '#6CC3F5'];
 const INK = '#F3F6F9';
 
 /** Açılışın zaman çizelgesi (saniye). Sahne de aynı saati kullanır. */
-export const INTRO = { type: 0.15, squeeze: 0.95, fall: 1.2, hits: [1.5, 1.78, 2.06], burst: 2.36, reveal: 3, landed: 3.5, end: 4.3 };
+export const INTRO = { type: 0.25, squeeze: 1.75, fall: 2.15, hits: [2.65, 3.2, 3.75], burst: 4.25, reveal: 5.2, landed: 6.1, end: 7.3 };
 
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const span = (t: number, from: number, to: number) => clamp((t - from) / (to - from));
@@ -47,9 +47,9 @@ export class IntroRenderer {
   draw(t: number): void {
     this.c.clearRect(0, 0, this.w, this.h);
     if (t < INTRO.fall) this.request(t);
-    INTRO.hits.forEach((at, i) => this.ripple(this.stage.hits[i], COLORS[i], span(t, at, at + 0.7)));
+    INTRO.hits.forEach((at, i) => this.ripple(this.stage.hits[i], COLORS[i], span(t, at, at + 1)));
     if (t >= INTRO.fall && t < INTRO.burst) this.light(t);
-    this.ripple(this.stage.source, COLORS[2], span(t, INTRO.burst, INTRO.burst + 0.6));
+    this.ripple(this.stage.source, COLORS[2], span(t, INTRO.burst, INTRO.burst + 0.9));
     if (t >= INTRO.burst) this.swarm(t);
     this.status(t);
   }
@@ -61,7 +61,7 @@ export class IntroRenderer {
   private request(t: number): void {
     const { c, start } = this;
     const size = Math.min(46, Math.max(28, this.w * 0.036));
-    const typed = REQUEST.slice(0, Math.ceil(span(t, INTRO.type, INTRO.squeeze - 0.2) * REQUEST.length));
+    const typed = REQUEST.slice(0, Math.ceil(span(t, INTRO.type, INTRO.squeeze - 0.35) * REQUEST.length));
     const k = span(t, INTRO.squeeze, INTRO.fall) ** 2;
     c.font = `600 ${size}px "JetBrains Mono Variable", Consolas, monospace`;
     c.textBaseline = 'middle';
@@ -145,7 +145,7 @@ export class IntroRenderer {
 
   private swarm(t: number): void {
     const { c } = this;
-    const fade = 1 - span(t, INTRO.landed, INTRO.landed + 0.3);
+    const fade = 1 - span(t, INTRO.landed, INTRO.landed + 0.4);
     if (!fade) return;
     c.globalAlpha = fade;
     const from = this.stage.source;
@@ -219,8 +219,8 @@ export class IntroRenderer {
           target: { x: x0 + x, y: y0 + y },
           c1: { x: hits[1].x + spread(), y: Math.min(source.y, screen.y) - 60 + spread() },
           c2: { x: screen.x + spread(), y: screen.y + spread() * 1.6 },
-          delay: Math.random() * 0.28,
-          time: 0.62 + Math.random() * 0.22,
+          delay: Math.random() * 0.5,
+          time: 1 + Math.random() * 0.3,
         });
       }
     }

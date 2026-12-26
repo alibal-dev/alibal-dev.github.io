@@ -93,7 +93,7 @@ export class About {
       <h2>İletişim</h2>
       <p class="lead">Bir pozisyon ya da proje hakkında konuşmak için bana e-posta gönderebilirsiniz.</p>
       <a class="mail" #mail [href]="'mailto:' + site.email">{{ site.email }}</a>
-      <div class="links"><button class="btn" type="button" (click)="copy(mail)">{{ copied() ? 'Kopyalandı' : 'Adresi kopyala' }}</button><a [href]="site.linkedin">LinkedIn</a><a [href]="site.github">GitHub</a></div>
+      <div class="links"><button class="btn" type="button" (click)="copy(mail)">{{ copied() ? 'Kopyalandı' : 'Adresi kopyala' }}</button><a [href]="site.linkedin">LinkedIn</a><a [href]="site.github">GitHub</a><a [href]="site.cv.tr" download>CV (Türkçe)</a><a [href]="site.cv.en" download>CV (English)</a></div>
       <p class="msg" role="status">{{ message() }}</p>
     </div>
   `,

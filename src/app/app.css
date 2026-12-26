@@ -31,3 +31,6 @@ footer { padding: 26px 0; color: var(--mute); font-size: 15px; }
 @keyframes fill { from { transform: scaleY(0); } }
 @keyframes travel { from { top: 0; rotate: 0deg; } to { top: calc(100% - 15px); rotate: 1080deg; } }
 @media (max-width: 760px) { header .wrap { gap: 14px; font-size: 15.5px; } nav { gap: 13px; } .opt { display: none; } }
+@media (min-width: 761px) and (max-width: 900px) { header .wrap { gap: 16px; font-size: 15px; } nav { gap: 15px; } }
+@media (max-width: 399px) { header .wrap { gap: 9px; font-size: 14px; } nav { gap: 9px; } .icon { width: 40px; margin-right: -9px; } }
+@media (max-width: 359px) { header .wrap { gap: 6px; font-size: 12px; } nav { gap: 6px; } }

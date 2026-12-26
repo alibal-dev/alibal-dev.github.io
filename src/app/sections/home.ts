@@ -8,16 +8,18 @@ import { CodeLayers } from './code-layers';
 import { GatewayDemo } from './gateway-demo';
 import { Hero } from './hero';
 import { OrderDemo } from './order-demo';
+import { Platform } from './platform';
 import { About, Contact, Experience } from './profile';
 
 @Component({
   selector: 'app-home',
-  imports: [Hero, Experience, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal, RouterLink],
+  imports: [Hero, Experience, Platform, OrderDemo, CodeLayers, GatewayDemo, About, Contact, Reveal, RouterLink],
   template: `
     <app-hero (layerPicked)="showLayer($event)" />
     <section id="experience" class="wrap section"><app-experience /></section>
     <section id="project" class="wrap section">
-      @if (site.showPlannedProject) {<app-order-demo />}
+      <app-platform />
+      @if (site.showPlannedProject) {<app-order-demo class="next" />}
       <app-code-layers id="code" />
     </section>
     <section id="gateway" class="wrap section"><app-gateway-demo /></section>
@@ -29,6 +31,7 @@ import { About, Contact, Experience } from './profile';
   `,
   styles: `
     :host { display: block; }
+    .next { display: block; margin-top: clamp(84px, 11vw, 124px); }
     #code { margin-top: clamp(64px, 8vw, 92px); scroll-margin-top: 16px; }
     .design { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); }
   `,

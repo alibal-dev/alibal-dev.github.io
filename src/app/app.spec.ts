@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
+import { CvMenu } from './sections/cv-menu';
 import { TicketDemo } from './sections/ticket-demo';
 
 describe('App', () => {
@@ -22,6 +23,18 @@ describe('App', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     await RouterTestingHarness.create('/');
     expect(document.documentElement.classList.contains('intro')).toBe(false);
+  });
+
+  it('CV butonu dili sorar, Escape ile kapanır', async () => {
+    const fixture = TestBed.createComponent(CvMenu);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect([...el.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['cv/Ali-Bal-CV-TR.pdf', 'cv/Ali-Bal-CV-EN.pdf']);
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(el.querySelector('button')!.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('bilet toplamını hesaplar ve ekran okuyucu tıklamasıyla bileti basar', async () => {

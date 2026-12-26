@@ -5,7 +5,7 @@ export interface Token {
 }
 
 const KEYWORDS =
-  /^(?:private|public|class|void|async|await|return|new|this|var|readonly|SELECT|FROM|AS|WHERE|ORDER|BY|DESC|OFFSET|FETCH|NEXT|ROWS|ONLY)$/;
+  /^(?:private|public|class|void|async|await|return|new|this|var|readonly|if|int|export|const|INSERT|INTO|VALUES|UPDATE|SET|SELECT|FROM|AS|WHERE|ORDER|BY|DESC|OFFSET|FETCH|NEXT|ROWS|ONLY)$/;
 
 /** Örnek kodlar için küçük renklendirici. Parçalar birleşince metin değişmeden geri gelir. */
 export function highlight(code: string): Token[] {

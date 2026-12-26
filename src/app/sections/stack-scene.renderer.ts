@@ -299,7 +299,7 @@ export class StackSceneRenderer {
     return t && 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
   }
   private rise(layer: number, part: number, paint: () => void): void {
-    this.grow = this.risen(layer, part, 0.55);
+    this.grow = this.risen(layer, part, 0.7);
     if (this.grow) paint();
     this.grow = 1;
   }

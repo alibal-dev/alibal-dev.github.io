@@ -4,9 +4,7 @@ import { onceVisible, reducedMotion } from '../core/browser';
 import { highlight, typeTokens } from '../core/highlight';
 import { LayerId, LayerStore } from '../core/layer-store';
 import { Reveal } from '../core/reveal';
-
-const CHARS_PER_SECOND = 110;
-const LINE_PAUSE = 0.09;
+import { Typewriter } from '../core/typewriter';
 
 @Component({
   selector: 'app-code-layers',
@@ -72,13 +70,13 @@ export class CodeLayers {
   protected readonly index = computed(() => codeLayers.indexOf(this.layer()));
 
   /** Statik HTML'de kodun tamamı görünür; yazma yalnızca tarayıcıda başlar. */
-  private readonly typed = signal(Infinity);
+  private readonly writer = new Typewriter();
+  private readonly typed = this.writer.typed;
   private readonly source = computed(() => highlight(this.layer().code));
   protected readonly tokens = computed(() => typeTokens(this.source(), this.typed()));
   protected readonly done = computed(() => this.typed() >= this.layer().code.length);
 
   private readonly started = signal(false);
-  private frame = 0;
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -91,7 +89,7 @@ export class CodeLayers {
       this.layer();
       if (this.started()) untracked(() => this.restart());
     });
-    destroy.onDestroy(() => this.frame && cancelAnimationFrame(this.frame));
+    destroy.onDestroy(() => this.writer.stop());
   }
 
   protected select(id: LayerId): void {
@@ -99,27 +97,6 @@ export class CodeLayers {
   }
 
   protected restart(): void {
-    cancelAnimationFrame(this.frame);
-    if (reducedMotion()) return this.typed.set(Infinity);
-    const { code } = this.layer();
-    let position = 0;
-    let budget = 0;
-    let last = performance.now();
-    this.typed.set(0);
-    const step = (now: number) => {
-      budget += Math.min(0.05, (now - last) / 1000);
-      last = now;
-      while (position < code.length) {
-        // Girintiler tek seferde gelir, satır sonlarında kısa bir nefes payı bırakılır.
-        const indent = /^\n? +/.exec(code.slice(position))?.[0].length ?? 0;
-        const cost = code[position] === '\n' ? LINE_PAUSE : 1 / CHARS_PER_SECOND;
-        if (budget < cost) break;
-        budget -= cost;
-        position += Math.max(1, indent);
-      }
-      this.typed.set(position);
-      if (position < code.length) this.frame = requestAnimationFrame(step);
-    };
-    this.frame = requestAnimationFrame(step);
+    this.writer.start(this.layer().code);
   }
 }
